@@ -93,7 +93,7 @@ fun AppRoot() {
     val extrasReady by c.extras.ready.collectAsStateWithLifecycle()
     val extrasUnreadable by c.extras.unreadable.collectAsStateWithLifecycle()
     val unreadable = remotesUnreadable || extrasUnreadable
-    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
         if (!ready || !extrasReady) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = CtrlColors.AccentText) }
         } else if (unreadable) {
@@ -177,7 +177,7 @@ private fun MainScaffold() {
                 // Tablets and unfolded foldables: a side rail.
                 Row(Modifier.fillMaxSize()) {
                     NavigationRail(
-                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding(),
                     ) {
                         Spacer(Modifier.weight(1f))

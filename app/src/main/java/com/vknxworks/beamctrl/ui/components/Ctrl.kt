@@ -167,7 +167,6 @@ fun CtrlHeroCard(
     }
     Column(
         modifier
-            .clip(CtrlShapes.Hero)
             .then(click)
             .padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
