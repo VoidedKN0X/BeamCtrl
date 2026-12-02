@@ -1,5 +1,7 @@
 package com.vknxworks.beamctrl.ui.nav
 
+import com.vknxworks.beamctrl.ui.theme.pulseGlow
+import com.vknxworks.beamctrl.ui.theme.LocalCtrlColors
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.annotation.StringRes
@@ -168,7 +170,7 @@ private fun MainScaffold() {
     }
 
     CompositionLocalProvider(LocalNavigator provides navigator) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark)) {
             if (maxWidth >= 600.dp) {
                 // Tablets and unfolded foldables: a side rail.
                 Row(Modifier.fillMaxSize()) {
