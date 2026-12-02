@@ -1,5 +1,6 @@
 package com.vknxworks.beamctrl.ui.nav
 
+import com.vknxworks.beamctrl.ui.theme.PulseStatusBar
 import com.vknxworks.beamctrl.ui.theme.pulseGlow
 import com.vknxworks.beamctrl.ui.theme.LocalCtrlColors
 import androidx.compose.animation.AnimatedVisibility
@@ -208,6 +209,7 @@ private fun MainScaffold() {
                     onSelect = ::selectTab,
                 )
             }
+            PulseStatusBar(LocalCtrlColors.current.isDark)
         }
     }
 }
