@@ -30,7 +30,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Vibrate on press**, keep the screen on while a remote is open, and show or hide the number pad
 - **App lock** with its own PIN and optional fingerprint unlock, so nobody else can use or change your remotes
 - **In English, Dutch, French or German:** BeamCtrl follows your phone's language. With the phone set to Dutch it is in Dutch (written for Flanders, informal "je"), set to French it is in French (formal "vous", as Android itself), set to German it is in German (informal "du"); otherwise English. You can also pick one of these for BeamCtrl alone under Android's Settings > Apps > BeamCtrl > Language. Brand names, protocol names and units stay as they are
-- **Ctrl / Pulse look**, shared by every Ctrl app: dark and light, following your phone's dark theme setting, high contrast, one violet accent, Instrument Sans and JetBrains Mono; tablet and foldable layout
+- **Ctrl / Pulse look**, shared by every Ctrl app: dark and light, following your phone's dark theme setting, high contrast, one accent colour per app (or your wallpaper's), your phone's own font and JetBrains Mono; tablet and foldable layout
 
 ## Requirements
 
@@ -210,4 +210,4 @@ BeamCtrl isn't made by or affiliated with any TV maker; brand names are only use
 
 The built-in code library comes from [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) (CC0 1.0), packed with `tools/irdb/pack_irdb.py`.
 
-Fonts, bundled in the app (nothing is downloaded): [Instrument Sans](https://github.com/Instrument/instrument-sans) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), both under the SIL Open Font License 1.1 ([FONT-LICENSE-InstrumentSans.txt](FONT-LICENSE-InstrumentSans.txt), [FONT-LICENSE-JetBrainsMono.txt](FONT-LICENSE-JetBrainsMono.txt)).
+Font, bundled in the app (nothing is downloaded): [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), under the SIL Open Font License 1.1 ([FONT-LICENSE-JetBrainsMono.txt](FONT-LICENSE-JetBrainsMono.txt)). Everything else uses your phone's own font.
