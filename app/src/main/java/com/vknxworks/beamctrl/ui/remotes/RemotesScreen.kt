@@ -322,13 +322,13 @@ private fun HeroRemote(remote: Remote, onOpen: () -> Unit, onLongPress: () -> Un
                 Text(
                     remote.name,
                     style = MaterialTheme.typography.headlineLarge,
-                    color = CtrlColors.OnAccent,
+                    color = CtrlColors.Text,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (remote.brand != null) {
                     Spacer(Modifier.height(4.dp))
-                    Text(remote.brand.uppercase(), style = CtrlType.Data, color = CtrlColors.OnAccent.copy(alpha = 0.7f), maxLines = 1)
+                    Text(remote.brand.uppercase(), style = CtrlType.Data, color = CtrlColors.Text.copy(alpha = 0.7f), maxLines = 1)
                 }
             }
             if (power != null) {
@@ -338,7 +338,7 @@ private fun HeroRemote(remote: Remote, onOpen: () -> Unit, onLongPress: () -> Un
                     power, KeyRole.POWER,
                     Modifier.size(64.dp),
                     shape = CtrlShapes.Key,
-                    container = CtrlColors.OnAccent,
+                    container = CtrlColors.Text,
                     contentColor = CtrlColors.Accent,
                     borderColor = null,
                     label = context.getString(R.string.remote_power, remote.name),
