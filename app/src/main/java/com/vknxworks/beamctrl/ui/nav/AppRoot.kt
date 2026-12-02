@@ -1,5 +1,6 @@
 package com.vknxworks.beamctrl.ui.nav
 
+import com.vknxworks.beamctrl.ui.theme.pulseBackground
 import com.vknxworks.beamctrl.ui.theme.PulseStatusBar
 import com.vknxworks.beamctrl.ui.theme.pulseGlow
 import com.vknxworks.beamctrl.ui.theme.LocalCtrlColors
@@ -92,7 +93,7 @@ fun AppRoot() {
     val extrasReady by c.extras.ready.collectAsStateWithLifecycle()
     val extrasUnreadable by c.extras.unreadable.collectAsStateWithLifecycle()
     val unreadable = remotesUnreadable || extrasUnreadable
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         if (!ready || !extrasReady) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = CtrlColors.AccentText) }
         } else if (unreadable) {
@@ -176,7 +177,7 @@ private fun MainScaffold() {
                 // Tablets and unfolded foldables: a side rail.
                 Row(Modifier.fillMaxSize()) {
                     NavigationRail(
-                        containerColor = MaterialTheme.colorScheme.background,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding(),
                     ) {
                         Spacer(Modifier.weight(1f))
