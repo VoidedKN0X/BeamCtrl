@@ -1,4 +1,5 @@
 package com.vknxworks.beamctrl.ui.nav
+import com.vknxworks.beamctrl.ui.theme.islandSource
 
 import com.vknxworks.beamctrl.ui.theme.pulseBackground
 import com.vknxworks.beamctrl.ui.theme.PulseStatusBar
@@ -260,7 +261,7 @@ private fun PhoneLayout(
 
 @Composable
 private fun AppNavHost(navController: NavHostController) {
-    NavHost(navController, startDestination = RemotesRoute) {
+    NavHost(navController, startDestination = RemotesRoute, modifier = Modifier.islandSource()) {
         composable<RemotesRoute> { RemotesScreen() }
         composable<AddRoute> { AddScreen() }
         composable<YouRoute> { YouScreen() }

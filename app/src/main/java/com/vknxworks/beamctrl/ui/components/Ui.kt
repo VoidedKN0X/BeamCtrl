@@ -1,4 +1,5 @@
 package com.vknxworks.beamctrl.ui.components
+import com.vknxworks.beamctrl.ui.theme.glass
 
 import com.vknxworks.beamctrl.ui.theme.PulseColors
 import androidx.compose.foundation.background
@@ -164,7 +165,7 @@ fun Group(
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(CtrlShapes.Card),
+                .glass(),
         ) {
             GroupDividers(content)
         }
