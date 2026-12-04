@@ -1,4 +1,9 @@
 package com.vknxworks.beamctrl.ui.remote
+import androidx.compose.runtime.remember
+import com.vknxworks.beamctrl.ui.theme.secretTaps
+import com.vknxworks.beamctrl.ui.theme.SecretSequence
+import com.vknxworks.beamctrl.ui.theme.EggKind
+import com.vknxworks.beamctrl.ui.theme.rememberEgg
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -235,6 +240,10 @@ private fun LabelledKey(button: RemoteButton?, role: KeyRole, icon: ImageVector,
 private fun DPad(remote: Remote) {
     val size = 236.dp
     val arrow = 72.dp
+    // Easter egg: the Konami code on the D-pad (up, up, down, down, left, right, left, right, OK).
+    val egg = rememberEgg()
+    val retro = stringResource(R.string.egg_konami)
+    val konami = remember { SecretSequence(listOf(KeyRole.UP, KeyRole.UP, KeyRole.DOWN, KeyRole.DOWN, KeyRole.LEFT, KeyRole.RIGHT, KeyRole.LEFT, KeyRole.RIGHT, KeyRole.OK)) { egg.fire(retro, EggKind.Disco) } }
     // A surface disc with a 1dp edge; the arrows sit on it without their own edge, OK is the accent.
     Surface(
         shape = CircleShape,
@@ -244,21 +253,21 @@ private fun DPad(remote: Remote) {
     ) {
         Box(Modifier.size(size)) {
             val arrowColor = CtrlColors.Surface
-            BeamKey(remote.button(KeyRole.UP), KeyRole.UP, Modifier.size(arrow).align(Alignment.TopCenter).padding(top = 4.dp), container = arrowColor, repeat = true) {
+            BeamKey(remote.button(KeyRole.UP), KeyRole.UP, Modifier.size(arrow).align(Alignment.TopCenter).secretTaps(1) { konami.step(KeyRole.UP) }.padding(top = 4.dp), container = arrowColor, repeat = true) {
                 Icon(Icons.Outlined.KeyboardArrowUp, null, Modifier.size(32.dp))
             }
-            BeamKey(remote.button(KeyRole.DOWN), KeyRole.DOWN, Modifier.size(arrow).align(Alignment.BottomCenter).padding(bottom = 4.dp), container = arrowColor, repeat = true) {
+            BeamKey(remote.button(KeyRole.DOWN), KeyRole.DOWN, Modifier.size(arrow).align(Alignment.BottomCenter).secretTaps(1) { konami.step(KeyRole.DOWN) }.padding(bottom = 4.dp), container = arrowColor, repeat = true) {
                 Icon(Icons.Outlined.KeyboardArrowDown, null, Modifier.size(32.dp))
             }
-            BeamKey(remote.button(KeyRole.LEFT), KeyRole.LEFT, Modifier.size(arrow).align(Alignment.CenterStart).padding(start = 4.dp), container = arrowColor, repeat = true) {
+            BeamKey(remote.button(KeyRole.LEFT), KeyRole.LEFT, Modifier.size(arrow).align(Alignment.CenterStart).secretTaps(1) { konami.step(KeyRole.LEFT) }.padding(start = 4.dp), container = arrowColor, repeat = true) {
                 Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, null, Modifier.size(32.dp))
             }
-            BeamKey(remote.button(KeyRole.RIGHT), KeyRole.RIGHT, Modifier.size(arrow).align(Alignment.CenterEnd).padding(end = 4.dp), container = arrowColor, repeat = true) {
+            BeamKey(remote.button(KeyRole.RIGHT), KeyRole.RIGHT, Modifier.size(arrow).align(Alignment.CenterEnd).secretTaps(1) { konami.step(KeyRole.RIGHT) }.padding(end = 4.dp), container = arrowColor, repeat = true) {
                 Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(32.dp))
             }
             BeamKey(
                 remote.button(KeyRole.OK), KeyRole.OK,
-                Modifier.size(96.dp).align(Alignment.Center),
+                Modifier.size(96.dp).align(Alignment.Center).secretTaps(1) { konami.step(KeyRole.OK) },
                 shape = CircleShape,
                 container = CtrlColors.Accent,
                 contentColor = CtrlColors.OnAccent,
