@@ -115,7 +115,6 @@ fun RemotesScreen() {
                 Icons.Outlined.SettingsRemote,
                 stringResource(R.string.you_no_remotes),
                 stringResource(if (c.blaster.available) R.string.remotes_empty_body else R.string.remotes_empty_no_blaster),
-                modifier = Modifier.padding(bottom = LocalBottomClearance.current),
                 actionLabel = stringResource(R.string.add_title),
                 onAction = { nav.navigate(AddRoute) },
             )
