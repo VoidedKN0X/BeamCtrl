@@ -327,7 +327,7 @@ private fun HeroRemote(remote: Remote, onOpen: () -> Unit, onLongPress: () -> Un
                 )
                 if (remote.brand != null) {
                     Spacer(Modifier.height(4.dp))
-                    Text(remote.brand.uppercase(), style = CtrlType.Data, color = CtrlColors.Text.copy(alpha = 0.7f), maxLines = 1)
+                    Text(remote.brand.uppercase(), style = CtrlType.Data, color = CtrlColors.Text.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             if (power != null) {

@@ -1,6 +1,7 @@
 package com.vknxworks.beamctrl.ui.remote
 
 import android.app.Activity
+import androidx.compose.foundation.layout.heightIn
 import com.vknxworks.beamctrl.R
 import androidx.compose.ui.res.stringResource
 import android.view.WindowManager
@@ -242,7 +243,7 @@ fun RemoteScreen(id: String, startEditing: Boolean) {
                     Spacer(Modifier.height(12.dp))
                 }
                 if (remote.buttons.isEmpty() && !editing) {
-                    Box(Modifier.fillMaxWidth().height(420.dp)) {
+                    Box(Modifier.fillMaxWidth().heightIn(min = 420.dp)) {
                         MessageView(
                             Icons.Outlined.Edit,
                             stringResource(R.string.no_buttons),

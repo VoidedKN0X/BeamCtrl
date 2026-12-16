@@ -231,7 +231,7 @@ private fun LabelledKey(button: RemoteButton?, role: KeyRole, icon: ImageVector,
             Icon(icon, null, Modifier.size(22.dp))
         }
         Spacer(Modifier.height(8.dp))
-        Text(label.uppercase(), style = CtrlType.Status, color = CtrlColors.Muted, maxLines = 1)
+        Text(label.uppercase(), style = CtrlType.Status, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
