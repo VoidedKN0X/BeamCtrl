@@ -19,6 +19,9 @@
          BeamCtrl; without it the timer still works but Android may run it up to 10 minutes late. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
+    <!-- A waiting sleep timer is set again after the phone restarts. Used only while a timer is waiting. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:name=".BeamCtrlApp"
         android:allowBackup="false"
@@ -49,6 +52,18 @@
         <receiver
             android:name=".ir.SleepReceiver"
             android:exported="false" />
+
+        <!-- Sets a waiting sleep timer again after a restart of the phone or an update of the app. Off until a
+             timer is set, and off again when none is waiting. Not exported: only the system reaches it. -->
+        <receiver
+            android:name=".ir.RestartReceiver"
+            android:enabled="false"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- No downloadable emoji font: don't let androidx.emoji2 look one up from a font provider
              at start-up. Emoji are drawn with the phone's own emoji font instead. -->

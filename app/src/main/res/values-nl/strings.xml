@@ -2,6 +2,11 @@
 <!-- Dutch (Belgium and the Netherlands). Android picks it when the phone is set to Dutch. -->
 <resources>
     <string name="group_about">Over</string>
+    <string name="storage_not_encrypted_body">De beveiligde sleutelopslag van deze telefoon geeft BeamCtrl geen sleutel, dus het blijft het onversleutelde bestand gebruiken dat er al was. Er gaat niets verloren, en BeamCtrl versleutelt het bestand zodra de sleutelopslag weer werkt. De telefoon opnieuw opstarten lost dit meestal op.</string>
+    <string name="storage_not_encrypted_title">Je afstandsbedieningen zijn niet versleuteld</string>
+    <string name="storage_not_saved_body">De beveiligde sleutelopslag van deze telefoon geeft BeamCtrl geen sleutel, dus je afstandsbedieningen kunnen niet versleuteld worden. BeamCtrl bewaart ze niet onversleuteld: wat je nu toevoegt of wijzigt, blijft alleen tot de app sluit. De telefoon opnieuw opstarten lost dit meestal op.</string>
+    <string name="storage_not_saved_title">Wijzigingen kunnen nu niet bewaard worden</string>
+    <string name="storage_warning_ok">Oké</string>
     <string name="support_title">Steun BeamCtrl</string>
     <string name="bugs_title">Meld een fout</string>
     <string name="bugs_subtitle">Een probleem gevonden of een idee? Open een issue op GitHub</string>

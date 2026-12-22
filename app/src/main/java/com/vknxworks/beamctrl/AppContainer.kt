@@ -9,6 +9,8 @@ import com.vknxworks.beamctrl.ir.SleepPlan
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import com.vknxworks.beamctrl.data.crypto.DataKeyStore
+import com.vknxworks.beamctrl.data.crypto.KeyWrapper
+import java.io.File
 import com.vknxworks.beamctrl.data.crypto.KeystoreWrapper
 import com.vknxworks.beamctrl.data.lock.LockVault
 import com.vknxworks.beamctrl.data.settings.AppSettings
@@ -33,7 +35,21 @@ class AppContainer(val context: Context) {
 
     val settings = SettingsRepository(context, appScope)
     /** The key that encrypts the saved remotes at rest; itself kept by the Android Keystore. */
-    private val dataKey = DataKeyStore(context.filesDir, KeystoreWrapper("beamctrl_data_at_rest"))
+    private val dataKey = DataKeyStore(context.filesDir, keyWrapper())
+
+    /**
+     * The Keystore wrapper. Debug builds only: a file named `debug-no-keystore` in the app's files folder makes
+     * it fail, to test what the app does on a phone whose key storage is broken. Not in release builds.
+     */
+    private fun keyWrapper(): KeyWrapper {
+        if (BuildConfig.DEBUG && File(context.filesDir, "debug-no-keystore").exists()) {
+            return object : KeyWrapper {
+                override fun wrap(plain: ByteArray): ByteArray = throw IllegalStateException("no keystore (debug)")
+                override fun unwrap(wrapped: ByteArray): ByteArray = throw IllegalStateException("no keystore (debug)")
+            }
+        }
+        return KeystoreWrapper("beamctrl_data_at_rest")
+    }
     val remotes = RemoteRepository(context, appScope, dataKey)
     /** Macros and the sleep timer, encrypted at rest with the same key as the remotes. */
     val extras = ExtrasRepository(context.filesDir, appScope, dataKey)
@@ -100,7 +116,7 @@ class AppContainer(val context: Context) {
             if (extras.unreadable.value) return@launch
             val timer = extras.extras.value.sleep ?: return@launch
             val at = SleepPlan.alarmAtStart(timer.at, System.currentTimeMillis())
-            if (at != null) SleepAlarm.schedule(context, at) else extras.setSleep(null)
+            if (at != null) SleepAlarm.schedule(context, at) else { extras.setSleep(null); SleepAlarm.surviveRestart(context, false) }
         }
     }
 }

@@ -82,6 +82,8 @@ import com.vknxworks.beamctrl.ui.poweroff.PowerOffScreen
 import com.vknxworks.beamctrl.ui.macros.MacroScreen
 import com.vknxworks.beamctrl.ui.components.LocalBottomClearance
 import com.vknxworks.beamctrl.ui.components.ConfirmDialog
+import com.vknxworks.beamctrl.ui.components.CtrlAlertDialog
+import com.vknxworks.beamctrl.data.crypto.StorageProblem
 import com.vknxworks.beamctrl.ui.components.CtrlBottomBar
 import com.vknxworks.beamctrl.ui.components.MessageView
 import com.vknxworks.beamctrl.ui.components.TabItem
@@ -106,8 +108,32 @@ fun AppRoot() {
             UnreadableRemotes()
         } else {
             MainScaffold()
+            StorageWarning()
         }
     }
+}
+
+/**
+ * Shown once per start (and per kind of problem) when the remotes can't be stored encrypted because the phone's key storage gives no key:
+ * BeamCtrl then writes nothing unencrypted (changes last until the app closes), or keeps using the ordinary
+ * file it already had from before encryption.
+ */
+@Composable
+private fun StorageWarning() {
+    val c = LocalContext.current.container
+    val a by c.remotes.storageProblem.collectAsStateWithLifecycle()
+    val b by c.extras.storageProblem.collectAsStateWithLifecycle()
+    val problem = listOfNotNull(a, b).minByOrNull { it.ordinal } ?: return
+    // Once per kind of problem: "not saved" is news even after "not encrypted" was read.
+    var seen by androidx.compose.runtime.saveable.rememberSaveable(problem) { mutableStateOf(false) }
+    if (seen) return
+    val notSaved = problem == StorageProblem.NOT_SAVED
+    CtrlAlertDialog(
+        onDismissRequest = { seen = true },
+        title = { Text(stringResource(if (notSaved) R.string.storage_not_saved_title else R.string.storage_not_encrypted_title), style = MaterialTheme.typography.titleLarge) },
+        text = { Text(stringResource(if (notSaved) R.string.storage_not_saved_body else R.string.storage_not_encrypted_body), style = MaterialTheme.typography.bodyMedium) },
+        confirmButton = { TextButton(onClick = { seen = true }) { Text(stringResource(R.string.storage_warning_ok), color = CtrlColors.Text) } },
+    )
 }
 
 /**
@@ -170,6 +196,8 @@ private fun MainScaffold() {
     val selectedIndex = topDestinations.indexOfFirst { top -> dest?.hierarchy?.any { it.hasRoute(top.route::class) } == true }
 
     fun selectTab(i: Int) {
+        // The tab you're already on: back to the top of its page.
+        if (i == selectedIndex) { TabReselect.fire(topDestinations[i].route); return }
         navController.navigate(topDestinations[i].route) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
@@ -178,6 +206,8 @@ private fun MainScaffold() {
     }
 
     CompositionLocalProvider(LocalNavigator provides navigator) {
+        // One navigation host for both layouts: turning the phone keeps the page you were on.
+        val host = remember(navController) { androidx.compose.runtime.movableContentOf { AppNavHost(navController) } }
         BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark).windowInsetsPadding(sideInsets())) {
             if (maxWidth >= 600.dp) {
                 // Tablets and unfolded foldables: a side rail.
@@ -194,7 +224,7 @@ private fun MainScaffold() {
                                 selected = selected,
                                 onClick = { selectTab(i) },
                                 icon = { Icon(if (selected) top.selectedIcon else top.icon, contentDescription = top.label) },
-                                label = { Text(top.label) },
+                                label = { Text(top.label, Modifier.padding(horizontal = 8.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                                 colors = NavigationRailItemDefaults.colors(
                                     selectedIconColor = CtrlColors.OnAccent,
                                     selectedTextColor = CtrlColors.Text,
@@ -206,11 +236,11 @@ private fun MainScaffold() {
                         }
                         Spacer(Modifier.weight(1f))
                     }
-                    Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding()) { AppNavHost(navController) }
+                    Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding()) { host() }
                 }
             } else {
                 PhoneLayout(
-                    navController = navController,
+                    host = host,
                     showTabs = selectedIndex >= 0,
                     selectedIndex = selectedIndex,
                     onSelect = ::selectTab,
@@ -228,7 +258,7 @@ private fun MainScaffold() {
  */
 @Composable
 private fun PhoneLayout(
-    navController: NavHostController,
+    host: @Composable () -> Unit,
     showTabs: Boolean,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
@@ -238,7 +268,7 @@ private fun PhoneLayout(
 
     CompositionLocalProvider(LocalBottomClearance provides if (showTabs) overlayHeight else 0.dp) {
         Box(Modifier.fillMaxSize()) {
-            AppNavHost(navController)
+            host()
             AnimatedVisibility(
                 visible = showTabs,
                 enter = fadeIn() + slideInVertically { it / 2 },

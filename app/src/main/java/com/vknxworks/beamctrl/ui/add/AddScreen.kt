@@ -107,7 +107,7 @@ fun AddScreen() {
     Column(
         Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(rememberScrollState().also { com.vknxworks.beamctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.beamctrl.ui.nav.AddRoute, it) })
             .statusBarsPadding()
             .padding(bottom = 24.dp + LocalBottomClearance.current),
     ) {

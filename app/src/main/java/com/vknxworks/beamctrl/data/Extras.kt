@@ -2,6 +2,7 @@ package com.vknxworks.beamctrl.data
 
 import com.vknxworks.beamctrl.data.crypto.DataKeyStore
 import com.vknxworks.beamctrl.data.crypto.SealedFile
+import com.vknxworks.beamctrl.data.crypto.StorageProblem
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,6 +63,10 @@ class ExtrasRepository(filesDir: File, private val scope: CoroutineScope, privat
     private val _unreadable = MutableStateFlow(false)
     /** The file is encrypted and can't be opened: it's left as it is and nothing is saved. */
     val unreadable: StateFlow<Boolean> = _unreadable
+
+    private val _storageProblem = MutableStateFlow<StorageProblem?>(null)
+    /** Set while macros and the sleep timer can't be stored encrypted (no data key to be had). */
+    val storageProblem: StateFlow<StorageProblem?> = _storageProblem
 
     init {
         scope.launch(Dispatchers.IO) { open() }
@@ -135,7 +140,14 @@ class ExtrasRepository(filesDir: File, private val scope: CoroutineScope, privat
         try {
             val plain = RemoteRepository.json.encodeToString(Extras.serializer(), _extras.value).toByteArray(Charsets.UTF_8)
             val sealed = keys.get(create = true)?.let { SealedFile.sealChecked(it, plain) }
-            SealedFile.writeAtomic(file, tmp, sealed ?: plain)
+            // Never a new unencrypted file: see SealedFile.bytesToStore.
+            val bytes = SealedFile.bytesToStore(file, sealed, plain)
+            if (bytes == null) {
+                _storageProblem.value = StorageProblem.NOT_SAVED
+                return
+            }
+            SealedFile.writeAtomic(file, tmp, bytes)
+            _storageProblem.value = if (sealed == null) StorageProblem.NOT_ENCRYPTED else null
         } catch (e: IOException) {
             if (file.exists()) tmp.delete()
         }
@@ -179,11 +191,13 @@ class ExtrasRepository(filesDir: File, private val scope: CoroutineScope, privat
             return Extras()
         }
         if (!sealed) {
-            try {
-                keys.get(create = true)?.let { SealedFile.sealInPlace(it, file, tmp) }
+            val nowSealed = try {
+                keys.get(create = true)?.let { SealedFile.sealInPlace(it, file, tmp) } == true
             } catch (e: Throwable) {
-                // The ordinary file stays in use.
+                false
             }
+            // The ordinary file stays in use, and the app says so.
+            if (!nowSealed) _storageProblem.value = StorageProblem.NOT_ENCRYPTED
         }
         return extras
     }

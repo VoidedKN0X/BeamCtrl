@@ -2,6 +2,11 @@
 <resources>
     <string name="app_name">BeamCtrl</string>
     <string name="group_about">About</string>
+    <string name="storage_not_encrypted_body">This phone\'s secure key storage isn\'t giving BeamCtrl a key, so it keeps using the unencrypted file it already had. Nothing is lost, and BeamCtrl encrypts the file as soon as the key storage works again. Restarting the phone usually fixes this.</string>
+    <string name="storage_not_encrypted_title">Your remotes aren\'t encrypted</string>
+    <string name="storage_not_saved_body">This phone\'s secure key storage isn\'t giving BeamCtrl a key, so your remotes can\'t be encrypted. BeamCtrl doesn\'t store them unencrypted: what you add or change now is kept only until the app closes. Restarting the phone usually fixes this.</string>
+    <string name="storage_not_saved_title">Changes can\'t be saved right now</string>
+    <string name="storage_warning_ok">OK</string>
     <string name="support_title">Support BeamCtrl</string>
     <string name="bugs_title">Report a bug</string>
     <string name="bugs_subtitle">Found a problem or have an idea? Open an issue on GitHub</string>

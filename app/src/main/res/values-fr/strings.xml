@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Settings -->
+    <string name="storage_not_encrypted_body">Le stockage sécurisé des clés de ce téléphone ne fournit pas de clé à BeamCtrl : il continue donc d\'utiliser le fichier non chiffré qui existait déjà. Rien n\'est perdu, et BeamCtrl chiffrera le fichier dès que le stockage des clés fonctionnera de nouveau. Redémarrer le téléphone règle généralement le problème.</string>
+    <string name="storage_not_encrypted_title">Vos télécommandes ne sont pas chiffrées</string>
+    <string name="storage_not_saved_body">Le stockage sécurisé des clés de ce téléphone ne fournit pas de clé à BeamCtrl : vos télécommandes ne peuvent donc pas être chiffrées. BeamCtrl ne les enregistre pas en clair : ce que vous ajoutez ou modifiez maintenant n\'est conservé que jusqu\'à la fermeture de l\'application. Redémarrer le téléphone règle généralement le problème.</string>
+    <string name="storage_not_saved_title">Les modifications ne peuvent pas être enregistrées</string>
+    <string name="storage_warning_ok">OK</string>
     <string name="theme_system">Suivre le système</string>
     <string name="theme_dark">Sombre</string>
     <string name="theme_light">Clair</string>

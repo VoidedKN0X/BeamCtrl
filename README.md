@@ -23,7 +23,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Macros:** several buttons on one or more remotes with one tap ("Watch TV": TV on, soundbar on, input), with a pause you choose after each step
 - **Air-conditioner remotes remember their setting:** mode, temperature and fan as last sent, with one-degree colder/warmer and mode and fan chips
 - **Rooms** to group your remotes, and a **custom layout**: every button in a grid, 2 to 4 per row, in your own order
-- **Sleep timer:** press Power (or any button) once in 15 minutes to 2 hours, also with the screen off. After a restart or an update of BeamCtrl the timer is set again when you open the app (Android forgets alarms on a phone restart); one that is more than 5 minutes past by then is cleared instead of going off late
+- **Sleep timer:** press Power (or any button) once in 15 minutes to 2 hours, also with the screen off. After a restart of the phone or an update of BeamCtrl the timer is set again by itself (Android forgets alarms then); one that is more than 5 minutes past by then is cleared instead of going off late
 - **Edit any remote**: change a button's code, add buttons, or export it as a Flipper Zero file
 - **Supports common IR codes**: NEC, Samsung, Sony SIRC, Philips RC5/RC6, Panasonic, JVC, Denon, Sharp, Pronto hex and raw timings
 - **Back up to a file** and **restore** every remote and setting, also on another phone
@@ -75,6 +75,7 @@ If the Obtainium button doesn't open the app, add `https://github.com/VoidedKN0X
 | Use biometric hardware (`USE_BIOMETRIC`) | Unlocking the app lock with your fingerprint, only if you turn that on. |
 | Hide other apps' floating windows (`HIDE_OVERLAY_WINDOWS`) | Hide other apps' floating windows over the PIN screen, and over the lock screen and confirmations, only while they show. Granted at install, without a prompt. It isn't a network permission: BeamCtrl stays offline. |
 | Alarms and reminders (`SCHEDULE_EXACT_ALARM`) | Lets the sleep timer go off at the exact minute. Android doesn't grant it until you allow it (the sleep timer has a shortcut); without it the timer still works but may go off up to 10 minutes late. |
+| Run at startup (`RECEIVE_BOOT_COMPLETED`) | Setting a waiting sleep timer again after the phone restarts (Android forgets alarms then). Used only while a timer is waiting; with no timer BeamCtrl doesn't run at start-up. Granted at install, without a prompt. |
 
 `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` also shows up in the app's details: it's an internal permission Android adds to every app built for Android 13 and newer, and only keeps BeamCtrl's own broadcasts private. Every build is checked before release: if the APK ever had an internet or network permission, the build would fail.
 

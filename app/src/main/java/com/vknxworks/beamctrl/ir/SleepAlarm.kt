@@ -26,6 +26,7 @@ object SleepAlarm {
     fun exact(context: Context): Boolean = runCatching { manager(context)?.canScheduleExactAlarms() == true }.getOrDefault(false)
 
     fun schedule(context: Context, at: Long) {
+        surviveRestart(context, true)
         val am = manager(context) ?: return
         val pi = pending(context)
         try {
@@ -38,7 +39,23 @@ object SleepAlarm {
     }
 
     fun cancel(context: Context) {
+        surviveRestart(context, false)
         manager(context)?.cancel(pending(context))
+    }
+
+    /**
+     * Android forgets alarms when the phone restarts or the app is updated. While a sleep timer is waiting,
+     * [RestartReceiver] is switched on so the app is started then and sets the alarm again by itself (see
+     * AppContainer). With no timer waiting it is switched off: BeamCtrl then never runs at start-up.
+     */
+    fun surviveRestart(context: Context, on: Boolean) {
+        runCatching {
+            context.packageManager.setComponentEnabledSetting(
+                android.content.ComponentName(context.applicationContext, RestartReceiver::class.java),
+                if (on) android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED else android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                android.content.pm.PackageManager.DONT_KILL_APP,
+            )
+        }
     }
 
     private fun pending(context: Context): PendingIntent = PendingIntent.getBroadcast(
@@ -66,8 +83,34 @@ class SleepReceiver : BroadcastReceiver() {
                         return@withTimeoutOrNull
                     }
                     c.extras.setSleep(null)
+                    SleepAlarm.surviveRestart(context, false)
                     val button = c.remotes.get(timer.remoteId)?.buttons?.firstOrNull { it.id == timer.buttonId }
                     if (button != null) c.blaster.sendAndWait(button.code)
+                }
+            } finally {
+                done.finish()
+            }
+        }
+    }
+}
+
+/**
+ * The phone restarted or BeamCtrl was updated while a sleep timer was waiting. Being started is all it takes:
+ * the app sets the alarm again as soon as it has read the saved timer (AppContainer). Switched on only while a
+ * timer is waiting ([SleepAlarm.surviveRestart]); not exported, so only the system reaches it.
+ */
+class RestartReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent?) {
+        val action = intent?.action
+        if (action != Intent.ACTION_BOOT_COMPLETED && action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        val c = context.container
+        val done = goAsync()
+        c.appScope.launch {
+            try {
+                // Long enough for the saved timer to be read and the alarm to be set.
+                withTimeoutOrNull(8_000) {
+                    c.extras.ready.first { it }
+                    if (c.extras.extras.value.sleep == null) SleepAlarm.surviveRestart(context, false)
                 }
             } finally {
                 done.finish()

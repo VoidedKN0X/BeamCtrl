@@ -121,6 +121,7 @@ fun RemotesScreen() {
         } else {
             CompositionLocalProvider(LocalKeyHost provides KeyHost(holdToRepeat = false, haptics = settings.haptics)) {
                 LazyColumn(
+                    state = androidx.compose.foundation.lazy.rememberLazyListState().also { com.vknxworks.beamctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.beamctrl.ui.nav.RemotesRoute, it) },
                     contentPadding = PaddingValues(bottom = 24.dp + LocalBottomClearance.current),
                     modifier = Modifier.fillMaxSize(),
                 ) {

@@ -4,6 +4,7 @@ import android.content.Context
 import com.vknxworks.beamctrl.R
 import com.vknxworks.beamctrl.data.crypto.DataKeyStore
 import com.vknxworks.beamctrl.data.crypto.SealedFile
+import com.vknxworks.beamctrl.data.crypto.StorageProblem
 import com.vknxworks.beamctrl.ir.encode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,7 +27,8 @@ import java.util.UUID
  *
  * The file is encrypted at rest with the app's data key ([DataKeyStore], [SealedFile]). A file from before
  * encryption is still read, and is then replaced by its encrypted copy (see [SealedFile.sealInPlace]). When
- * there is no data key to be had, the app keeps reading and writing the ordinary file, as before.
+ * there is no data key to be had, nothing is newly written unencrypted: an ordinary file that already exists
+ * stays in use, and without one the remotes are only kept in memory ([storageProblem] says which).
  */
 class RemoteRepository(context: Context, private val scope: CoroutineScope, private val keys: DataKeyStore) {
     private val appContext: Context = context.applicationContext
@@ -50,13 +52,17 @@ class RemoteRepository(context: Context, private val scope: CoroutineScope, priv
      */
     val unreadable: StateFlow<Boolean> = _unreadable
 
+    private val _storageProblem = MutableStateFlow<StorageProblem?>(null)
+    /** Set while the remotes can't be stored encrypted (the phone's key storage doesn't give a key). */
+    val storageProblem: StateFlow<StorageProblem?> = _storageProblem
+
     init {
         scope.launch(Dispatchers.IO) { open() }
     }
 
     private suspend fun open() = writeLock.withLock {
         try {
-            val loaded = load(file, keys)
+            val loaded = load(file, keys) { _storageProblem.value = StorageProblem.NOT_ENCRYPTED }
             if (loaded != null) _remotes.value = loaded
             _unreadable.value = loaded == null
         } finally {
@@ -155,9 +161,15 @@ class RemoteRepository(context: Context, private val scope: CoroutineScope, priv
         try {
             // Always write the latest list, so out-of-order writes can't save an older one.
             val plain = json.encodeToString(listSerializer, _remotes.value).toByteArray(Charsets.UTF_8)
-            // Encrypted when there's a data key; the ordinary file otherwise, as before.
+            // Encrypted when there's a data key. Without one, never a new unencrypted file: see bytesToStore.
             val sealed = keys.get(create = true)?.let { SealedFile.sealChecked(it, plain) }
-            SealedFile.writeAtomic(file, tmp, sealed ?: plain)
+            val bytes = SealedFile.bytesToStore(file, sealed, plain)
+            if (bytes == null) {
+                _storageProblem.value = StorageProblem.NOT_SAVED
+                return
+            }
+            SealedFile.writeAtomic(file, tmp, bytes)
+            _storageProblem.value = if (sealed == null) StorageProblem.NOT_ENCRYPTED else null
         } catch (e: IOException) {
             // Full or failing storage: keep the remotes in memory and the last saved file as it was; the next
             // change tries again. (The temporary file only goes while the saved file is still there: if the
@@ -262,7 +274,7 @@ class RemoteRepository(context: Context, private val scope: CoroutineScope, priv
          * that reads fine is then replaced by its encrypted copy; if that fails for any reason the ordinary
          * file simply stays in use.
          */
-        private fun load(file: File, keys: DataKeyStore): List<Remote>? {
+        private fun load(file: File, keys: DataKeyStore, onStaysPlain: () -> Unit): List<Remote>? {
             if (!file.exists()) recoverMissing(file, keys)
             if (!file.exists()) return emptyList()
             val bytes = try {
@@ -280,12 +292,14 @@ class RemoteRepository(context: Context, private val scope: CoroutineScope, priv
                 return emptyList()
             }
             if (!sealed) {
-                try {
+                val nowSealed = try {
                     val key = keys.get(create = true)
-                    if (key != null) SealedFile.sealInPlace(key, file, File(file.parentFile, TMP))
+                    key != null && SealedFile.sealInPlace(key, file, File(file.parentFile, TMP))
                 } catch (e: Throwable) {
-                    // The ordinary file stays in use.
+                    false
                 }
+                // The ordinary file stays in use, and the app says so.
+                if (!nowSealed) onStaysPlain()
             }
             return list
         }

@@ -4,6 +4,21 @@ What changed in each BeamCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.17.0 (2026-12-22)
+
+Checked on a spare test phone without an IR blaster before this release was published: sending codes to a real device was not part of this check.
+
+### Added
+- **The sleep timer survives a restart.** A waiting sleep timer is now set again by itself after the phone restarts or BeamCtrl is updated; you no longer have to open the app for that. BeamCtrl has a new permission for this (run at start-up) and uses it only while a timer is waiting: with no timer it never runs at start-up.
+- **Tapping the tab you are already on goes back to the top** of Remotes and Add.
+
+### Changed
+- **Never a new unencrypted file.** If the phone's key storage gives no key, BeamCtrl no longer writes your remotes, macros or sleep timer unencrypted: it keeps them until the app closes and tells you so. A file from before encryption that is already there stays in use, and the app says that too.
+- **Turning the phone keeps the page you were on** on wide screens.
+
+### Security
+- Releases are now signed with APK Signature Scheme v3 as well as v2, with the same key, so they install over earlier versions as before. Every build also checks the app's permissions against a fixed list, checks its libraries for known vulnerabilities and checks that the app writes nothing to the system log.
+
 ## v0.16.2 (2026-12-16)
 
 Checked on phones with a debug build before this release was published: adding a TV remote from the code library, the remote screen (without sending anything), the remotes list, the warning on a phone without an IR blaster, Back, the app being closed by Android in the background, large text and display size, landscape, light theme and every language.
