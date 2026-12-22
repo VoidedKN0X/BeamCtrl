@@ -10,6 +10,15 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/VoidedKN0X/BeamCtrl"><img src=".github/assets/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a> <a href="https://voidedkn0x.github.io/CtrlF-Droid/"><img src=".github/assets/badge_ctrlf-droid.png" alt="Get it from our F-Droid repo" height="80"></a>
 
+## Screenshots
+
+<p>
+<img src=".github/assets/screenshots/1-remotes.png" width="200" alt="Remotes">
+<img src=".github/assets/screenshots/2-remote.png" width="200" alt="Remote">
+<img src=".github/assets/screenshots/3-add-a-remote.png" width="200" alt="Add a remote">
+<img src=".github/assets/screenshots/4-remote-light.png" width="200" alt="Remote light">
+</p>
+
 ## Features
 
 - **Code library with 8,500+ remotes** for TVs, soundbars, projectors, air conditioners, fans, lights and more, built into the app, so it works offline
