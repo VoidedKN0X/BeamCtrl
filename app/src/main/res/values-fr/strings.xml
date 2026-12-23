@@ -77,12 +77,16 @@
     <string name="app_lock_subtitle">Demander un code PIN (et éventuellement votre empreinte) à l\'ouverture de BeamCtrl, pour que personne d\'autre ne puisse utiliser ou modifier vos télécommandes</string>
     <string name="app_lock_footer">BeamCtrl fonctionne entièrement hors ligne : il n\'a ni autorisation Internet, ni statistiques, ni pistage. Le verrouillage garde seulement BeamCtrl fermé ; il n\'y a aucun mot de passe à protéger.</string>
     <string name="lock_prompt_subtitle">Vos télécommandes</string>
-    <string name="lock_forgot_body">Le code PIN ne peut pas être récupéré. BeamCtrl supprimera chaque télécommande et paramètre de ce téléphone et désactivera le verrouillage. Si vous avez sauvegardé dans un fichier, vous pourrez tout restaurer ensuite (touchez votre photo de profil, puis Restaurer depuis un fichier). Si votre téléphone a un verrouillage d\'écran, vous confirmerez d\'abord avec celui-ci.</string>
+    <string name="lock_forgot_body">Le code PIN ne peut pas être récupéré. Le verrouillage de l\'app ne peut disparaître qu\'avec tout ce qu\'il protège. Sur ce téléphone, BeamCtrl efface :\n\n• chaque télécommande et ses boutons\n• vos macros et la minuterie de veille\n• les autres réglages de BeamCtrl\n\nSi vous avez une sauvegarde dans un fichier, vous pourrez la restaurer ensuite (touchez votre photo de profil, puis Restaurer depuis un fichier). BeamCtrl se ferme ensuite ; rouvrez-la pour recommencer. Si votre téléphone a un verrouillage de l\'écran, vous confirmerez d\'abord avec lui.</string>
     <string name="lock_reset_prompt_title">Réinitialiser le verrouillage de BeamCtrl</string>
     <string name="lock_reset_prompt_subtitle">Utilisez le verrouillage d\'écran de votre téléphone pour confirmer que c\'est bien vous</string>
     <string name="lock_reset_prompt_failed">Impossible d\'afficher le verrouillage d\'écran</string>
-    <string name="lock_forgot_confirm">Supprimer les télécommandes et réinitialiser</string>
-    <string name="lock_enable_intro">Au moins %1$d chiffres, différent du code PIN de votre téléphone. Si vous l\'oubliez, le seul moyen de revenir est de supprimer vos télécommandes et de recommencer.</string>
+    <string name="lock_forgot_confirm">Tout effacer</string>
+    <string name="lock_erase_continue">Continuer</string>
+    <string name="lock_erase_sure_title">Effacer définitivement ?</string>
+    <string name="lock_erase_sure_body">C\'est irréversible. BeamCtrl se ferme et redémarre comme après l\'installation.</string>
+    <string name="lock_erase_failed">Le verrouillage est toujours actif : un élément n\'a pas pu être supprimé. Réessayez, ou effacez le stockage de BeamCtrl dans les paramètres Android.</string>
+    <string name="lock_enable_intro">Au moins %1$d chiffres, différent du code PIN de votre téléphone. Si vous l\'oubliez, tout ce que BeamCtrl conserve sur ce téléphone devra être effacé.</string>
 
     <!-- Remotes, keys, the code library and the editor -->
     <string name="type_tv">TV</string>

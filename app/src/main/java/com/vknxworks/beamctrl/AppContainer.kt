@@ -12,6 +12,7 @@ import com.vknxworks.beamctrl.data.crypto.DataKeyStore
 import com.vknxworks.beamctrl.data.crypto.KeyWrapper
 import java.io.File
 import com.vknxworks.beamctrl.data.crypto.KeystoreWrapper
+import com.vknxworks.beamctrl.data.lock.LockReset
 import com.vknxworks.beamctrl.data.lock.LockVault
 import com.vknxworks.beamctrl.data.settings.AppSettings
 import com.vknxworks.beamctrl.ui.lock.AppLock
@@ -74,22 +75,23 @@ class AppContainer(val context: Context) {
     }
 
     /**
-     * "Forgot PIN?": the PIN can't be recovered, and skipping it would make the lock pointless, so every
-     * remote and setting on the phone is deleted and the lock turned off.
+     * "Forgot PIN?": the PIN can't be recovered, and skipping it would make the lock pointless, so everything the app
+     * keeps in its own storage is erased with it (Android does that in one go and closes the app). Nothing outside
+     * that storage is touched.
+     * It is written down before anything goes and finished at the next start when it is cut off ([LockReset]).
      */
-    suspend fun forgetEverything() {
-        // After the saved remotes were read, so the load can't bring them back.
-        remotes.ready.first { it }
-        // Remotes that couldn't even be opened go too (the file is deleted, not set aside).
-        remotes.startEmpty(keep = false)
-        remotes.deleteAll()
-        extras.ready.first { it }
-        extras.startEmpty(keep = false)
-        extras.deleteAll()
-        SleepAlarm.cancel(context)
-        settings.update { AppSettings() }
-        vault.disable()
-        AppLock.markUnlocked()
+    fun resetLock() {
+        appScope.launch { runReset() }
+    }
+
+    /** At the start, before anything is shown: finishes a reset that was cut off. */
+    fun finishReset() {
+        if (vault.unfinishedReset != null) appScope.launch { runReset() }
+    }
+
+    private suspend fun runReset() {
+        val ok = LockReset.run(vault, LockReset.ERASE, eraseAll = { LockReset.eraseApp(context) }) { error("BeamCtrl erases everything") }
+        if (!ok) LockReset.tellFailed(context)
     }
 
     fun onLocked() {
