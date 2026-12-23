@@ -4,6 +4,13 @@ What changed in each BeamCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.17.1 (2026-12-23)
+
+Seen on a Galaxy S9 with the code of this version, in English: the update from 0.17.0 with a made-up remote kept and the PIN still working, also at the second start; the reset with both questions, after which nothing was left; and a reset that was cut off, finished at the next start. Not tried: a phone with its own screen lock (you then confirm with that first), a running sleep timer, macros, and the other languages on the phone.
+
+### Changed
+- **"Forgot PIN?" erases everything BeamCtrl keeps on the phone:** every remote, your macros, the sleep timer and settings. Until now the files were deleted in the background, so an app closed at that moment could leave remotes behind without a lock. The page lists what goes and asks twice. The reset is written down first, and one that was cut off is finished at the next start.
+
 ## v0.17.0 (2026-12-22)
 
 Checked on a spare test phone without an IR blaster before this release was published: sending codes to a real device was not part of this check.
