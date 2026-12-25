@@ -1,4 +1,5 @@
 package com.vknxworks.beamctrl.ui.nav
+import android.widget.Toast
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.displayCutout
@@ -83,7 +84,6 @@ import com.vknxworks.beamctrl.ui.macros.MacroScreen
 import com.vknxworks.beamctrl.ui.components.LocalBottomClearance
 import com.vknxworks.beamctrl.ui.components.ConfirmDialog
 import com.vknxworks.beamctrl.ui.components.CtrlAlertDialog
-import com.vknxworks.beamctrl.data.crypto.StorageProblem
 import com.vknxworks.beamctrl.ui.components.CtrlBottomBar
 import com.vknxworks.beamctrl.ui.components.MessageView
 import com.vknxworks.beamctrl.ui.components.TabItem
@@ -109,29 +109,24 @@ fun AppRoot() {
         } else {
             MainScaffold()
             StorageWarning()
+            if (com.vknxworks.beamctrl.ui.lock.AppLock.request == null) com.vknxworks.beamctrl.ui.components.SettingsNotice(c.settings.safe)
         }
     }
 }
 
 /**
- * Shown once per start (and per kind of problem) when the remotes can't be stored encrypted because the phone's key storage gives no key:
- * BeamCtrl then writes nothing unencrypted (changes last until the app closes), or keeps using the ordinary
- * file it already had from before encryption.
+ * Shown once per start when changes can't be saved because the phone's key storage gives no key: BeamCtrl writes nothing
+ * unencrypted, and keeps trying while it is open.
  */
 @Composable
 private fun StorageWarning() {
-    val c = LocalContext.current.container
-    val a by c.remotes.storageProblem.collectAsStateWithLifecycle()
-    val b by c.extras.storageProblem.collectAsStateWithLifecycle()
-    val problem = listOfNotNull(a, b).minByOrNull { it.ordinal } ?: return
-    // Once per kind of problem: "not saved" is news even after "not encrypted" was read.
-    var seen by androidx.compose.runtime.saveable.rememberSaveable(problem) { mutableStateOf(false) }
-    if (seen) return
-    val notSaved = problem == StorageProblem.NOT_SAVED
+    val notSaved by LocalContext.current.container.notSaved.collectAsStateWithLifecycle()
+    var seen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (!notSaved || seen) return
     CtrlAlertDialog(
         onDismissRequest = { seen = true },
-        title = { Text(stringResource(if (notSaved) R.string.storage_not_saved_title else R.string.storage_not_encrypted_title), style = MaterialTheme.typography.titleLarge) },
-        text = { Text(stringResource(if (notSaved) R.string.storage_not_saved_body else R.string.storage_not_encrypted_body), style = MaterialTheme.typography.bodyMedium) },
+        title = { Text(stringResource(R.string.storage_not_saved_title), style = MaterialTheme.typography.titleLarge) },
+        text = { Text(stringResource(R.string.storage_not_saved_body), style = MaterialTheme.typography.bodyMedium) },
         confirmButton = { TextButton(onClick = { seen = true }) { Text(stringResource(R.string.storage_warning_ok), color = CtrlColors.Text) } },
     )
 }
@@ -144,6 +139,7 @@ private fun StorageWarning() {
 @Composable
 private fun UnreadableRemotes() {
     val c = LocalContext.current.container
+    val context = LocalContext.current
     val remotes = c.remotes
     val scope = rememberCoroutineScope()
     var confirm by remember { mutableStateOf(false) }
@@ -155,7 +151,9 @@ private fun UnreadableRemotes() {
             actionLabel = stringResource(R.string.unreadable_retry),
             onAction = { remotes.retry(); c.extras.retry() },
         )
-        TextButton(onClick = { confirm = true }, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp)) {
+        val a by remotes.mayStartEmpty.collectAsStateWithLifecycle()
+        val b by c.extras.mayStartEmpty.collectAsStateWithLifecycle()
+        if (a || b) TextButton(onClick = { confirm = true }, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp)) {
             Text(stringResource(R.string.unreadable_start_empty), color = CtrlColors.Muted)
         }
     }
@@ -168,8 +166,7 @@ private fun UnreadableRemotes() {
         ) {
             confirm = false
             scope.launch {
-                remotes.startEmpty(keep = true)
-                c.extras.startEmpty(keep = true)
+                if (!remotes.startEmpty() || !c.extras.startEmpty()) Toast.makeText(context, R.string.start_empty_failed, Toast.LENGTH_LONG).show()
             }
         }
     }

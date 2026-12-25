@@ -74,8 +74,8 @@ class SleepReceiver : BroadcastReceiver() {
         c.appScope.launch {
             try {
                 withTimeoutOrNull(8_000) {
-                    c.remotes.ready.first { it }
-                    c.extras.ready.first { it }
+                    // The phone's secure storage can be busy for a moment. Without an answer the timer stays saved.
+                    c.awaitOpen()
                     val timer: SleepTimer = c.extras.extras.value.sleep ?: return@withTimeoutOrNull
                     // Set again for later in the meantime: wait for that one.
                     if (timer.at > System.currentTimeMillis() + 60_000) {
@@ -109,7 +109,7 @@ class RestartReceiver : BroadcastReceiver() {
             try {
                 // Long enough for the saved timer to be read and the alarm to be set.
                 withTimeoutOrNull(8_000) {
-                    c.extras.ready.first { it }
+                    c.awaitOpen()
                     if (c.extras.extras.value.sleep == null) SleepAlarm.surviveRestart(context, false)
                 }
             } finally {

@@ -77,7 +77,6 @@ import com.vknxworks.beamctrl.ui.nav.LocalNavigator
 import com.vknxworks.beamctrl.ui.nav.SettingsRoute
 import com.vknxworks.beamctrl.ui.theme.Gutter
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.DateFormat
@@ -121,7 +120,13 @@ fun YouScreen() {
     val backUp = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            val text = BackupFile.write(c.remotes.remotes.value, c.settings.stored.first(), c.extras.extras.value.macros)
+            // Without the settings it wouldn't be a whole backup.
+            val settings = c.settings.known()
+            if (settings == null) {
+                Toast.makeText(context, R.string.backup_save_failed, Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            val text = BackupFile.write(c.remotes.remotes.value, settings, c.extras.extras.value.macros)
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
                     val out = context.contentResolver.openOutputStream(uri, "wt") ?: error("No file")
@@ -301,6 +306,7 @@ fun YouScreen() {
             // Macros press buttons on the remotes being replaced, so they go with them.
             c.extras.replaceMacros(backup.macros.orEmpty())
             val settings = backup.settings
+            // Settings that can't be read: the notice about them says that they weren't changed.
             if (settings != null) c.appScope.launch { c.settings.update { settings.applyTo(it) } }
             val count = backup.remotes.size
             Toast.makeText(

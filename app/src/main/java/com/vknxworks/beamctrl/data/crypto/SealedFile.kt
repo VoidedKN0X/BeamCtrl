@@ -8,14 +8,6 @@ import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
-/** Why the saved data isn't encrypted on disk right now; shown to the user once. */
-enum class StorageProblem {
-    /** No data key and no older ordinary file: changes are only kept until the app closes. */
-    NOT_SAVED,
-    /** No data key, but an ordinary file from before encryption exists and stays in use. */
-    NOT_ENCRYPTED,
-}
-
 /** A sealed file that can't be opened: the key is missing or not the one it was sealed with, or the file is damaged. */
 class SealedDataException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
@@ -83,8 +75,8 @@ object SealedFile {
     }
 
     /**
-     * [plain] sealed with [key], checked by decrypting it again, or null when that check fails (see
-     * [bytesToStore] for what the caller writes then).
+     * [plain] sealed with [key], checked by decrypting it again, or null when that check fails (the
+     * caller then writes nothing).
      */
     fun sealChecked(key: ByteArray, plain: ByteArray): ByteArray? = try {
         val sealed = seal(key, plain)
@@ -94,26 +86,12 @@ object SealedFile {
     }
 
     /**
-     * What goes to disk for [target]: the [sealed] copy, or, when there is none (no data key to be had), the
-     * ordinary [plain] bytes **only** when [target] already is an ordinary file from before encryption, so a
-     * setup that worked keeps working. Otherwise null: nothing is ever newly written unencrypted; the caller
-     * keeps the data in memory and says so ([StorageProblem.NOT_SAVED]).
-     */
-    fun bytesToStore(target: File, sealed: ByteArray?, plain: ByteArray): ByteArray? =
-        sealed ?: if (target.exists() && target.length() > 0 && !isSealed(target)) plain else null
-
-    /**
      * Writes [bytes] to [tmp], makes sure they're on the disk, then puts [tmp] in [target]'s place in one step:
      * after a crash or power cut [target] is either the old file or the new one, never half of one.
      */
     fun writeAtomic(target: File, tmp: File, bytes: ByteArray) {
         writeSynced(tmp, bytes)
-        if (!tmp.renameTo(target)) {
-            // Only for a file system that can't rename over an existing file (Android's can). If the app
-            // dies between these two lines, [tmp] still holds the newest copy.
-            target.delete()
-            if (!tmp.renameTo(target)) throw IOException("can't replace ${target.name}")
-        }
+        if (!tmp.renameTo(target)) throw IOException("can't replace ${target.name}")
     }
 
     private fun writeSynced(file: File, bytes: ByteArray) {

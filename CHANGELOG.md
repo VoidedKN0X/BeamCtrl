@@ -4,6 +4,20 @@ What changed in each BeamCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.17.2 (2026-12-25)
+
+Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, made-up remotes and macros, and stand-ins for a busy and a lost key and for the fingerprint, without internet and without a crash: updating from 0.17.1 with the app lock on, where remotes and macros stayed; turning the lock off and on again; a busy key, which was said, and the remotes were back once it worked; a lost key, which was said, with "Start empty" as a choice, and the old remotes and macros joined the new ones when the key worked again; the way back in with a fingerprint when the PIN's key was lost; damaged settings, which 0.17.1 silently replaced by the standard ones and this version says and keeps, with "Try again" and "Start over"; a damaged lock file, where the PIN still worked; and "Forgot PIN?" to the end. **Only in automatic tests:** a full storage, a lock that can't be turned off or reset because nothing can be saved, and both lock files damaged. **Not tried:** sending infrared, the sleep timer, a phone that really lost its keys and a real fingerprint.
+
+### Fixed
+- **Your PIN works again after a phone update that broke its key.** Some phones lose the key behind the PIN when the system is updated, and then refuse the right PIN. BeamCtrl now says so, and lets you in with your fingerprint or by resetting the lock with your phone's screen lock. What the app keeps stays.
+- **Remotes and macros after a phone update.** Some phones lose the key that encrypts them when the system is updated. The key is now kept in a way that doesn't depend on the phone's separate security chip; a key that still works moves over by itself.
+- **"Start empty" keeps what can't be opened, and brings it back** by itself if the key ever works again: the old remotes and macros then join the new ones. What was encrypted only with a key that is really lost can't be recovered, also not by an app update; a backup can be restored.
+- **When the phone's secure storage is only busy for a moment,** the app tries again by itself. "Start empty" is only offered when the key is lost, or after trying again didn't help. The sleep timer waits for it too, and is no longer forgotten when that happens right after the phone restarts.
+- **Changes that can't be encrypted now are saved later.** The app keeps trying while it is open. It no longer goes on with an unencrypted file from an old version; that file is still read, and encrypted as soon as possible.
+- **A damaged settings file no longer silently turns your settings back to the standard ones.** BeamCtrl now says that it can't read them, with "Try again" and "Start over", and changes nothing meanwhile. Until then "Hide in screenshots" and "Hide in recent apps" are on.
+- **A save that can't be put in its place no longer removes the copy that was there.**
+- Turning the app lock off only counts once that is saved. When it can't be, the lock stays on, your PIN keeps working and BeamCtrl says so.
+
 ## v0.17.1 (2026-12-23)
 
 Seen on a Galaxy S9 with the code of this version, in English: the update from 0.17.0 with a made-up remote kept and the PIN still working, also at the second start; the reset with both questions, after which nothing was left; and a reset that was cut off, finished at the next start. Not tried: a phone with its own screen lock (you then confirm with that first), a running sleep timer, macros, and the other languages on the phone.

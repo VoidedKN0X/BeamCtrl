@@ -3,7 +3,6 @@ package com.vknxworks.beamctrl.data
 import com.vknxworks.beamctrl.data.crypto.DataKeyStore
 import com.vknxworks.beamctrl.data.crypto.KeyWrapper
 import com.vknxworks.beamctrl.data.crypto.SealedFile
-import com.vknxworks.beamctrl.data.crypto.StorageProblem
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -14,17 +13,17 @@ import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.io.File
 import java.nio.file.Files
 
-/** Without a data key nothing is newly written unencrypted; an older ordinary file keeps working. */
+/** Without a data key nothing is written unencrypted; an older ordinary file is read, and stays until it can be sealed. */
 class NoPlainFallbackTest {
     private lateinit var dir: File
     private lateinit var scope: CoroutineScope
+    @Volatile private var told = false
 
     private object Broken : KeyWrapper {
         override fun wrap(plain: ByteArray): ByteArray = throw IllegalStateException("no keystore")
@@ -47,34 +46,34 @@ class NoPlainFallbackTest {
         dir.deleteRecursively()
     }
 
-    private fun repo(wrapper: KeyWrapper) = ExtrasRepository(dir, scope, DataKeyStore(dir, wrapper)).also { r ->
+    private fun repo(wrapper: KeyWrapper) = ExtrasRepository(dir, scope, DataKeyStore(dir, wrapper)) { told = true }.also { r ->
         runBlocking { withTimeout(5_000) { r.ready.first { it } } }
     }
 
     private fun <T> await(flow: kotlinx.coroutines.flow.Flow<T>, want: (T) -> Boolean): T = runBlocking { withTimeout(5_000) { flow.first(want) } }
+
+    private fun waitUntil(what: () -> Boolean) = runBlocking { withTimeout(5_000) { while (!what()) kotlinx.coroutines.delay(20) } }
 
     private val file get() = File(dir, "extras.json")
 
     @Test fun noKeyAndNoFile_keepsInMemoryAndWritesNothing() {
         val r = repo(Broken)
         r.addMacro(Macro(name = "Watch TV"))
-        assertEquals(StorageProblem.NOT_SAVED, await(r.storageProblem) { it != null })
+        waitUntil { told }
         assertEquals(1, r.extras.value.macros.size)
         assertFalse("nothing may be written without a key", file.exists())
         assertFalse(File(dir, "extras.json.tmp").exists())
     }
 
-    @Test fun noKeyButOlderOrdinaryFile_keepsUsingIt() {
-        file.writeText("""{"macros":[{"id":"m1","name":"Old","steps":[],"created":1}]}""")
+    @Test fun noKeyButOlderOrdinaryFile_isReadAndLeftAsItIs() {
+        val old = """{"macros":[{"id":"m1","name":"Old","steps":[],"created":1}]}"""
+        file.writeText(old)
         val r = repo(Broken)
         assertEquals("Old", r.extras.value.macros.single().name)
-        assertEquals(StorageProblem.NOT_ENCRYPTED, r.storageProblem.value)
         r.addMacro(Macro(id = "m2", name = "New"))
-        await(r.extras) { it.macros.size == 2 }
-        // The change reaches the ordinary file, as it did before this version.
-        runBlocking { withTimeout(5_000) { while (!file.readText().contains("\"New\"")) kotlinx.coroutines.delay(20) } }
-        assertFalse(SealedFile.isSealed(file))
-        assertEquals(StorageProblem.NOT_ENCRYPTED, r.storageProblem.value)
+        assertEquals(2, r.extras.value.macros.size)
+        waitUntil { told }
+        assertEquals(old, file.readText())
     }
 
     @Test fun withKey_sealsNewAndOlderFiles() {
@@ -82,7 +81,6 @@ class NoPlainFallbackTest {
         val r = repo(Working)
         assertEquals("Old", r.extras.value.macros.single().name)
         assertTrue("the older file is sealed in place", SealedFile.isSealed(file))
-        assertNull(r.storageProblem.value)
         r.addMacro(Macro(id = "m2", name = "New"))
         await(r.extras) { it.macros.size == 2 }
         Thread.sleep(200)
@@ -93,11 +91,14 @@ class NoPlainFallbackTest {
         assertEquals(listOf("Old", "New"), again.extras.value.macros.map { it.name })
     }
 
-    @Test fun bytesToStore_neverPlainOverASealedFile() {
-        val key = ByteArray(32) { it.toByte() }
-        file.writeBytes(SealedFile.seal(key, "x".toByteArray()))
-        assertNull(SealedFile.bytesToStore(file, null, "plain".toByteArray()))
-        val sealed = SealedFile.seal(key, "y".toByteArray())
-        assertTrue(SealedFile.bytesToStore(file, sealed, "plain".toByteArray()) === sealed)
+    @Test fun macrosKeptAsideComeBack() {
+        val keys = DataKeyStore(dir, Working)
+        ExtrasRepository.file(dir, keys).save(Extras(listOf(Macro(id = "m1", name = "Old")), SleepTimer("r", "b", 1)))
+        file.renameTo(File(dir, "extras.json.unreadable"))
+        ExtrasRepository.file(dir, keys).save(Extras(listOf(Macro(id = "m2", name = "New"))))
+        val r = repo(Working)
+        assertEquals(listOf("New", "Old"), r.extras.value.macros.map { it.name })
+        assertEquals(null, r.extras.value.sleep)
+        assertFalse(r.aside.value)
     }
 }

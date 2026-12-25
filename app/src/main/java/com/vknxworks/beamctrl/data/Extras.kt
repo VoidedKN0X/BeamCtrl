@@ -1,21 +1,17 @@
 package com.vknxworks.beamctrl.data
 
 import com.vknxworks.beamctrl.data.crypto.DataKeyStore
-import com.vknxworks.beamctrl.data.crypto.SealedFile
-import com.vknxworks.beamctrl.data.crypto.StorageProblem
+import com.vknxworks.beamctrl.data.crypto.Kept
+import com.vknxworks.beamctrl.data.crypto.KeptFile
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import java.io.File
-import java.io.IOException
 import java.util.UUID
+
+/** How long a change that can't be saved is tried again: for a day, as long as the app runs. */
+internal val KEEP_TRYING: List<Long> = listOf(300L, 1_000L, 4_000L, 15_000L, 60_000L) + List(288) { 300_000L }
 
 /** One step of a macro: press [buttonId] on [remoteId], then wait [delayMs] before the next step. */
 @Serializable
@@ -47,57 +43,35 @@ object MacroLimits {
 
 /**
  * Macros and the sleep timer, kept in `extras.json` in the app's private storage and encrypted at rest exactly
- * like the remotes ([RemoteRepository]): sealed with the same data key, an ordinary file from before a key existed
- * is read and then sealed in place, and a sealed file that can't be opened is never overwritten ([unreadable]).
+ * like the remotes ([RemoteRepository]).
  */
-class ExtrasRepository(filesDir: File, private val scope: CoroutineScope, private val keys: DataKeyStore) {
-    private val file = File(filesDir, FILE)
-    private val writeLock = Mutex()
-
+class ExtrasRepository(filesDir: File, scope: CoroutineScope, keys: DataKeyStore, onNotSaved: () -> Unit) {
     private val _extras = MutableStateFlow(Extras())
     val extras: StateFlow<Extras> = _extras
 
-    private val _ready = MutableStateFlow(false)
-    val ready: StateFlow<Boolean> = _ready
+    private val kept = Kept(file(filesDir, keys), Extras(), keys, scope, onChange = { _extras.value = it }, onNotSaved = onNotSaved, retries = KEEP_TRYING)
+    val ready: StateFlow<Boolean> = kept.ready
 
-    private val _unreadable = MutableStateFlow(false)
-    /** The file is encrypted and can't be opened: it's left as it is and nothing is saved. */
-    val unreadable: StateFlow<Boolean> = _unreadable
+    /**
+     * The saved macros and sleep timer are encrypted and can't be opened (the key in the phone's secure storage is gone or
+     * changed, or the file is damaged). The file is left exactly as it is, nothing is written while this is
+     * true, and the app shows what happened instead of an empty list.
+     */
+    val unreadable: StateFlow<Boolean> = kept.unreadable
+    val mayStartEmpty: StateFlow<Boolean> = kept.mayStartEmpty
 
-    private val _storageProblem = MutableStateFlow<StorageProblem?>(null)
-    /** Set while macros and the sleep timer can't be stored encrypted (no data key to be had). */
-    val storageProblem: StateFlow<StorageProblem?> = _storageProblem
+    /** Earlier ones that can't be opened are there still, and may come back. */
+    val aside: StateFlow<Boolean> = kept.aside
 
     init {
-        scope.launch(Dispatchers.IO) { open() }
+        kept.start()
     }
 
-    private suspend fun open() = writeLock.withLock {
-        try {
-            val loaded = load()
-            if (loaded != null) _extras.value = loaded
-            _unreadable.value = loaded == null
-        } finally {
-            _ready.value = true
-        }
-    }
+    /** Tries to open the file again, after [unreadable]. */
+    fun retry() = kept.retry()
 
-    /** Tries again after [unreadable] (the remotes' "Try again" also calls this). */
-    fun retry() {
-        scope.launch(Dispatchers.IO) {
-            if (_unreadable.value) open()
-        }
-    }
-
-    /** "Start empty" / "Forgot PIN?": gives up on a file that can't be opened. [keep] sets it aside instead of deleting it. */
-    suspend fun startEmpty(keep: Boolean) = withContext(Dispatchers.IO) {
-        writeLock.withLock {
-            if (!_unreadable.value) return@withLock
-            runCatching { if (keep) setAside() else file.delete() }
-            _extras.value = Extras()
-            _unreadable.value = false
-        }
-    }
+    /** Keeps what can't be opened aside and starts empty. False: that didn't work, nothing changed. */
+    suspend fun startEmpty(): Boolean = kept.startEmpty()
 
     fun macro(id: String): Macro? = _extras.value.macros.firstOrNull { it.id == id }
 
@@ -123,88 +97,15 @@ class ExtrasRepository(filesDir: File, private val scope: CoroutineScope, privat
     /** "Restore from a file": the macros from a backup replace every macro here. */
     fun replaceMacros(macros: List<Macro>) = change { it.copy(macros = macros) }
 
-    /** "Forgot PIN?": everything goes. */
-    fun deleteAll() = change { Extras() }
-
-    private fun change(transform: (Extras) -> Extras) {
-        if (_unreadable.value) return
-        _extras.update(transform)
-        scope.launch {
-            writeLock.withLock { withContext(Dispatchers.IO) { save() } }
-        }
-    }
-
-    private fun save() {
-        if (_unreadable.value) return
-        val tmp = File(file.parentFile, TMP)
-        try {
-            val plain = RemoteRepository.json.encodeToString(Extras.serializer(), _extras.value).toByteArray(Charsets.UTF_8)
-            val sealed = keys.get(create = true)?.let { SealedFile.sealChecked(it, plain) }
-            // Never a new unencrypted file: see SealedFile.bytesToStore.
-            val bytes = SealedFile.bytesToStore(file, sealed, plain)
-            if (bytes == null) {
-                _storageProblem.value = StorageProblem.NOT_SAVED
-                return
-            }
-            SealedFile.writeAtomic(file, tmp, bytes)
-            _storageProblem.value = if (sealed == null) StorageProblem.NOT_ENCRYPTED else null
-        } catch (e: IOException) {
-            if (file.exists()) tmp.delete()
-        }
-    }
-
-    private fun setAside() {
-        var aside = File(file.parentFile, ASIDE)
-        if (aside.exists()) aside = File(file.parentFile, "$ASIDE.${System.currentTimeMillis()}")
-        file.renameTo(aside)
-    }
-
-    private fun decode(bytes: ByteArray): Extras = RemoteRepository.json.decodeFromString(Extras.serializer(), String(bytes, Charsets.UTF_8))
-
-    /** Null when the file is sealed and can't be opened (left untouched). */
-    private fun load(): Extras? {
-        val tmp = File(file.parentFile, TMP)
-        if (!file.exists() && tmp.exists()) {
-            // The newest save, when the app died before it took the file's place: only if it reads.
-            runCatching {
-                val bytes = tmp.readBytes()
-                val plain = if (SealedFile.isSealed(bytes)) keys.get(create = false)?.let { SealedFile.open(it, bytes) } else bytes
-                if (plain != null) { decode(plain); tmp.renameTo(file) }
-            }
-        }
-        if (!file.exists()) return Extras()
-        val bytes = try {
-            file.readBytes()
-        } catch (e: Exception) {
-            runCatching { setAside() }
-            return Extras()
-        }
-        val sealed = SealedFile.isSealed(bytes)
-        val plain = if (!sealed) bytes else {
-            val key = keys.get(create = false) ?: return null
-            try { SealedFile.open(key, bytes) } catch (e: Exception) { return null }
-        }
-        val extras = try {
-            decode(plain)
-        } catch (e: Exception) {
-            runCatching { setAside() }
-            return Extras()
-        }
-        if (!sealed) {
-            val nowSealed = try {
-                keys.get(create = true)?.let { SealedFile.sealInPlace(it, file, tmp) } == true
-            } catch (e: Throwable) {
-                false
-            }
-            // The ordinary file stays in use, and the app says so.
-            if (!nowSealed) _storageProblem.value = StorageProblem.NOT_ENCRYPTED
-        }
-        return extras
-    }
+    private fun change(transform: (Extras) -> Extras) = kept.post(transform)
 
     companion object {
-        private const val FILE = "extras.json"
-        private const val TMP = "extras.json.tmp"
-        private const val ASIDE = "extras.json.unreadable"
+        internal fun file(dir: File, keys: DataKeyStore) = KeptFile(
+            dir, "extras.json", keys, Extras(),
+            decode = { RemoteRepository.json.decodeFromString(Extras.serializer(), it) },
+            encode = { RemoteRepository.json.encodeToString(Extras.serializer(), it) },
+            // A sleep timer from back then is long over.
+            merge = { now, older -> now.copy(macros = now.macros + older.macros.filter { o -> now.macros.none { it.id == o.id } }) },
+        )
     }
 }

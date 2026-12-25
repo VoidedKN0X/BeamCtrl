@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Settings -->
-    <string name="storage_not_encrypted_body">Der sichere Schlüsselspeicher dieses Smartphones gibt BeamCtrl keinen Schlüssel, deshalb wird die unverschlüsselte Datei weiterverwendet, die es schon gab. Nichts geht verloren, und BeamCtrl verschlüsselt die Datei, sobald der Schlüsselspeicher wieder funktioniert. Ein Neustart des Smartphones behebt das meistens.</string>
-    <string name="storage_not_encrypted_title">Deine Fernbedienungen sind nicht verschlüsselt</string>
-    <string name="storage_not_saved_body">Der sichere Schlüsselspeicher dieses Smartphones gibt BeamCtrl keinen Schlüssel, deine Fernbedienungen können also nicht verschlüsselt werden. BeamCtrl speichert sie nicht unverschlüsselt: Was du jetzt hinzufügst oder änderst, bleibt nur, bis die App geschlossen wird. Ein Neustart des Smartphones behebt das meistens.</string>
+    <string name="storage_not_saved_body">Der Speicher des Smartphones ist voll, oder der sichere Schlüsselspeicher gibt BeamCtrl keinen Schlüssel. BeamCtrl speichert nichts unverschlüsselt: Was du jetzt hinzufügst oder änderst, bleibt nur, solange BeamCtrl läuft, und es versucht weiter zu speichern. Gib Speicherplatz frei oder starte das Smartphone neu.</string>
     <string name="storage_not_saved_title">Änderungen können gerade nicht gespeichert werden</string>
     <string name="storage_warning_ok">OK</string>
     <string name="theme_system">System folgen</string>
@@ -380,7 +378,7 @@
     <string name="unreadable_retry">Erneut versuchen</string>
     <string name="unreadable_start_empty">Leer beginnen</string>
     <string name="unreadable_start_empty_title">Ohne Fernbedienungen beginnen?</string>
-    <string name="unreadable_start_empty_body">Mach das nur, wenn erneutes Versuchen nicht hilft. Die Fernbedienungen, die sich nicht öffnen lassen, werden auf diesem Smartphone beiseitegelegt, nicht gelöscht, aber BeamCtrl zeigt sie nicht an. Danach kannst du auf der Profilseite eine Sicherung wiederherstellen.</string>
+    <string name="unreadable_start_empty_body">Mach das nur, wenn erneutes Versuchen nicht hilft. Was sich nicht öffnen lässt, bleibt auf diesem Smartphone, wird nicht gelöscht und kommt von selbst zurück, falls der Schlüssel je wieder funktioniert. Ohne den Schlüssel kann es kein App-Update öffnen. Danach kannst du auf der Profilseite eine Sicherung wiederherstellen.</string>
     <!-- Layouts -->
     <string name="layout">Layout</string>
     <string name="layout_full">Volle Fernbedienung</string>
@@ -530,6 +528,7 @@
     <string name="lock_pin_too_easy">Zu leicht zu erraten. Wähle eine weniger offensichtliche PIN.</string>
     <string name="lock_pin_mismatch">Die PINs stimmen nicht überein. Fang noch einmal an.</string>
     <string name="lock_save_failed">PIN konnte nicht gespeichert werden. Versuche es noch einmal.</string>
+    <string name="lock_off_failed">Die Sperre konnte nicht ausgeschaltet werden und ist noch an. Versuche es noch einmal.</string>
     <string name="lock_ok">OK</string>
     <string name="lock_next">Weiter</string>
     <string name="lock_done">Fertig</string>
@@ -554,4 +553,30 @@
     <string name="island_reduce_transparency_subtitle">Feste Flächen statt Glas, nichts verschwommen</string>
     <!-- Easter eggs -->
     <string name="egg_konami">↑↑↓↓←→←→ OK — Cheat-Modus freigeschaltet</string>
+    <string name="start_empty_failed">Das hat nicht geklappt. Es wurde nichts gelöscht. Versuche es später erneut.</string>
+    <string name="lock_key_lost">Deine PIN ist nicht falsch: Dieses Smartphone kann den sicheren Schlüssel dahinter nicht mehr verwenden. Das kann nach einem Update des Smartphones passieren. Es wurde nichts gelöscht.</string>
+    <string name="lock_key_lost_fingerprint">Entsperre mit deinem Fingerabdruck und wähle dann erneut eine PIN. Es darf dieselbe sein.</string>
+    <string name="lock_key_lost_forgot">Ein späteres Telefon-Update kann den Schlüssel zurückbringen. Ohne ihn hilft nur \"PIN vergessen?\"; dort steht zuerst, was gelöscht wird.</string>
+    <string name="lock_key_lost_reset">Du kannst die Sperre zurücksetzen und deine Daten behalten.</string>
+    <string name="lock_key_still_lost">Der Schlüssel ist weiterhin nicht verwendbar.</string>
+    <string name="lock_lost_fingerprint_changed">Auf diesem Smartphone wurde ein Fingerabdruck hinzugefügt oder entfernt, deshalb kann auch der Fingerabdruck die Sperre nicht öffnen.</string>
+    <string name="lock_lost_fingerprint_failed">Dein Fingerabdruck konnte die Sperre nicht öffnen. Es wurde nichts geändert. Versuche es erneut oder starte zuerst das Smartphone neu.</string>
+    <string name="lock_no_answer">Der sichere Speicher des Smartphones hat nicht geantwortet, deshalb konnte deine PIN nicht geprüft werden. Das zählt nicht als Fehlversuch. Versuche es gleich noch einmal. Passiert das immer wieder, starte das Smartphone neu.</string>
+    <string name="lock_renew_intro">Der Fingerabdruck hat die Sperre geöffnet, und nichts ging verloren. Wähle eine PIN mit mindestens %1$d Ziffern; dieselbe wie bisher ist in Ordnung.</string>
+    <string name="lock_renew_intro_reset">Wähle eine PIN mit mindestens %1$d Ziffern; dieselbe wie zuvor ist in Ordnung.</string>
+    <string name="lock_renew_title">Wähle deine PIN erneut</string>
+    <string name="lock_reset_keep">Sperre zurücksetzen, Daten behalten</string>
+    <string name="lock_reset_keep_body">Alles, was BeamCtrl speichert, bleibt. Nur das Entsperren per Fingerabdruck geht aus (in den Einstellungen wieder einschalten). Du bestätigst mit der Displaysperre deines Telefons und wählst dann eine neue PIN.</string>
+    <string name="lock_reset_keep_confirm">Zurücksetzen</string>
+    <string name="lock_try_again">Erneut versuchen</string>
+    <string name="lock_try_pin">Trotzdem die PIN eingeben</string>
+    <string name="settings_unreadable">Deine Einstellungen können nicht gelesen werden</string>
+    <string name="settings_unreadable_body">Die Datei mit deinen Einstellungen ist beschädigt oder leer. Es wurde nichts geändert. Solange sie nicht gelesen werden kann, gelten die Standardeinstellungen, wobei alles eingeschaltet ist, was etwas verbirgt oder schützt, und Änderungen an Einstellungen werden nicht gespeichert.</string>
+    <string name="settings_unreadable_try_again">Erneut versuchen</string>
+    <string name="settings_unreadable_start_over">Neu beginnen</string>
+    <string name="settings_unreadable_still">Die Einstellungen können immer noch nicht gelesen werden.</string>
+    <string name="settings_unreadable_sure">Mit den Standardeinstellungen neu beginnen?</string>
+    <string name="settings_unreadable_sure_body">Deine eigenen Einstellungen musst du neu vornehmen. Optionen wie „In Screenshots verbergen“ sind dann aus. Die beschädigte Datei wird aufbewahrt.</string>
+    <string name="settings_unreadable_back">Zurück</string>
+    <string name="settings_unreadable_failed">Das hat nicht geklappt.</string>
 </resources>

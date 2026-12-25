@@ -6,21 +6,20 @@ import com.vknxworks.beamctrl.R
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.File
 import java.io.IOException
 
-val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "beamctrl")
+private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "beamctrl")
 
 enum class ThemeChoice(@StringRes val label: Int) {
     SYSTEM(R.string.theme_system),
@@ -73,29 +72,33 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val legacyHide = booleanPreferencesKey("hide_content")
     }
 
+    /** The settings file. While it can't be read, the standard settings count, with what hides something on. */
+    val safe = SafePrefs(context.appDataStore, File(context.filesDir, "datastore/beamctrl.preferences_pb")) {
+        it[K.lockTimeout] = LockTimeout.IMMEDIATELY.name
+        it[K.hideScreenshots] = true
+        it[K.hideRecents] = true
+    }
+
+    private val prefs: Flow<Preferences> = safe.dataOrCautious
+
     init {
         // BeamCtrl 0.2.7 removed the optional anonymous stats. Delete the two settings they used (their
         // keys start with "usage_"), so nothing from them stays on the phone after the update.
         scope.launch {
             runCatching {
-                context.appDataStore.edit { p ->
+                safe.edit { p ->
                     p.asMap().keys.filter { it.name.startsWith("usage_") }.forEach { p.remove(booleanPreferencesKey(it.name)) }
                 }
             }
         }
     }
 
-    /** The saved settings; if the settings file can't be read, the defaults instead of a crash. */
-    private val prefs: Flow<Preferences> = context.appDataStore.data.catch { e ->
-        if (e is IOException) emit(emptyPreferences()) else throw e
-    }
-
     val settings: StateFlow<AppSettings> = prefs
         .map { it.toSettings() }
-        .stateIn(scope, SharingStarted.Eagerly, AppSettings())
+        .stateIn(scope, SharingStarted.Eagerly, safe.cautious.toSettings())
 
-    /** The stored settings as they're read and changed, without [settings]' placeholder defaults at start-up. */
-    val stored: Flow<AppSettings> = prefs.map { it.toSettings() }
+    /** The user's own settings, or null while they can't be read. */
+    suspend fun known(): AppSettings? = prefs.first().takeIf { it !== safe.cautious }?.toSettings()
 
     private fun Preferences.toSettings() = AppSettings(
         haptics = this[K.haptics] ?: true,
@@ -110,17 +113,18 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         volumeKeys = this[K.volumeKeys] ?: true,
     )
 
-    /** Saves a change. If the phone's storage fails, the change is dropped instead of closing the app. */
-    suspend fun update(transform: (AppSettings) -> AppSettings) {
-        try {
+    /** Saves a change. False, with nothing changed, when that isn't possible (settings that can't be read, a full storage). */
+    suspend fun update(transform: (AppSettings) -> AppSettings): Boolean {
+        return try {
             save(transform)
+            true
         } catch (e: IOException) {
-            // Nothing to do: the settings stay as they were.
+            false
         }
     }
 
     private suspend fun save(transform: (AppSettings) -> AppSettings) {
-        context.appDataStore.edit { p ->
+        safe.edit { p ->
             val s = transform(p.toSettings())
             p[K.haptics] = s.haptics
             p[K.repeat] = s.holdToRepeat
