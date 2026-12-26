@@ -309,18 +309,13 @@ fun YouScreen() {
             // Macros press buttons on the remotes being replaced, so they go with them.
             c.extras.replaceMacros(backup.macros.orEmpty())
             val settings = backup.settings
-            // Settings that can't be read: the notice about them says that they weren't changed.
-            if (settings != null) c.appScope.launch { c.settings.update { settings.applyTo(it) } }
             val count = backup.remotes.size
-            Toast.makeText(
-                context,
-                texts.getQuantityString(
-                    if (settings != null) R.plurals.backup_restored_all else R.plurals.backup_restored,
-                    count,
-                    count,
-                ),
-                Toast.LENGTH_SHORT,
-            ).show()
+            c.appScope.launch {
+                // Settings that can't be read or saved say so themselves: then only the remotes were restored.
+                val all = settings != null && c.settings.update { settings.applyTo(it) }
+                val done = texts.getQuantityString(if (all) R.plurals.backup_restored_all else R.plurals.backup_restored, count, count)
+                withContext(Dispatchers.Main) { Toast.makeText(context, done, Toast.LENGTH_SHORT).show() }
+            }
         }
     }
 
