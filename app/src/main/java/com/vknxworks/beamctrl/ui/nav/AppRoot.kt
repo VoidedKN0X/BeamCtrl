@@ -110,6 +110,7 @@ fun AppRoot() {
             MainScaffold()
             StorageWarning()
             if (com.vknxworks.beamctrl.ui.lock.AppLock.request == null) com.vknxworks.beamctrl.ui.components.SettingsNotice(c.settings.safe)
+            com.vknxworks.beamctrl.ui.components.NotSavedNotice(c.settings.notSaved)
         }
     }
 }

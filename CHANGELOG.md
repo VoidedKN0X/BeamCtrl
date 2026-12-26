@@ -4,6 +4,20 @@ What changed in each BeamCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.17.3 (2026-12-26)
+
+### Changed
+- **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
+
+### Fixed
+- A setting that can't be saved, for example because the phone's storage is full, says so. Before, the switch only jumped back.
+- Turning the lock off is refused when the app locks at that same moment.
+- Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.
+- The PIN keys no longer move when a longer message comes or goes.
+- After a wrong PIN, some of the keys you had pressed lost their background.
+- With the phone on its side, the PIN keys were below the edge of the screen. They now stand beside the dots.
+- When your settings can't be read, saving them to a file leaves no empty file behind. When Android ended BeamCtrl while you chose the place for a Flipper file, it says that nothing was saved. Before, the file stayed empty, without a word.
+
 ## v0.17.2 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, made-up remotes and macros, and stand-ins for a busy and a lost key and for the fingerprint, without internet and without a crash: updating from 0.17.1 with the app lock on, where remotes and macros stayed; turning the lock off and on again; a busy key, which was said, and the remotes were back once it worked; a lost key, which was said, with "Start empty" as a choice, and the old remotes and macros joined the new ones when the key worked again; the way back in with a fingerprint when the PIN's key was lost; damaged settings, which 0.17.1 silently replaced by the standard ones and this version says and keeps, with "Try again" and "Start over"; a damaged lock file, where the PIN still worked; and "Forgot PIN?" to the end. **Only in automatic tests:** a full storage, a lock that can't be turned off or reset because nothing can be saved, and both lock files damaged. **Not tried:** sending infrared, the sleep timer, a phone that really lost its keys and a real fingerprint.

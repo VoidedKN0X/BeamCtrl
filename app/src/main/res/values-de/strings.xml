@@ -83,7 +83,7 @@
     <string name="lock_erase_continue">Weiter</string>
     <string name="lock_erase_sure_title">Endgültig löschen?</string>
     <string name="lock_erase_sure_body">Das lässt sich nicht rückgängig machen. BeamCtrl schließt sich und startet wie frisch installiert.</string>
-    <string name="lock_erase_failed">Die App-Sperre ist noch an: Etwas konnte nicht gelöscht werden. Versuche es erneut oder lösche den Speicher von BeamCtrl in den Android-Einstellungen.</string>
+    <string name="lock_erase_failed">Die Sperre ist noch an: Nicht alles ist gelöscht. Versuche es erneut.</string>
     <string name="lock_enable_intro">Mindestens %1$d Ziffern, nicht dieselbe wie die PIN deines Smartphones. Wenn du sie vergisst, muss alles gelöscht werden, was BeamCtrl auf diesem Handy speichert.</string>
 
     <!-- Remotes, keys, the code library and the editor -->
@@ -514,6 +514,7 @@
     <string name="lock_enter_pin">Gib deine PIN ein</string>
     <string name="lock_pin_required">Gib deine PIN ein. Sie wird nach einem Neustart und alle 72 Stunden benötigt.</string>
     <string name="lock_wrong_pin">Falsche PIN</string>
+    <string name="lock_saving">Wird gespeichert…</string>
     <string name="lock_too_many">Zu viele Versuche. Versuche es in %1$d s erneut</string>
     <string name="lock_forgot">PIN vergessen?</string>
     <string name="lock_forgot_title">PIN vergessen?</string>
@@ -579,4 +580,5 @@
     <string name="settings_unreadable_sure_body">Deine eigenen Einstellungen musst du neu vornehmen. Optionen wie „In Screenshots verbergen“ sind dann aus. Die beschädigte Datei wird aufbewahrt.</string>
     <string name="settings_unreadable_back">Zurück</string>
     <string name="settings_unreadable_failed">Das hat nicht geklappt.</string>
+    <string name="setting_not_saved">Nicht gespeichert: Der Speicher ist vielleicht voll.</string>
 </resources>

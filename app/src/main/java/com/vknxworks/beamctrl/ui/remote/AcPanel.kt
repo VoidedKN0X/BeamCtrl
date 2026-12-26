@@ -18,7 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.vknxworks.beamctrl.R
@@ -56,7 +56,7 @@ fun acStateText(s: AcState): String {
  */
 @Composable
 fun AcPanel(remote: Remote, onSend: (RemoteButton) -> Unit, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
+    val texts = LocalResources.current
     val states = AcControl.states(remote)
     CtrlCard(modifier.fillMaxWidth()) {
         SectionLabel(stringResource(R.string.ac_now))
@@ -93,7 +93,7 @@ fun AcPanel(remote: Remote, onSend: (RemoteButton) -> Unit, modifier: Modifier =
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 modes.forEach { mode ->
                     val b = AcControl.forMode(remote, cur, mode)
-                    AcChip(context.getString(mode.label), selected = cur?.mode == mode, enabled = b != null) { b?.let(onSend) }
+                    AcChip(texts.getString(mode.label), selected = cur?.mode == mode, enabled = b != null) { b?.let(onSend) }
                 }
             }
             if (cur != null && cur.mode != AcMode.OFF) {
@@ -102,7 +102,7 @@ fun AcPanel(remote: Remote, onSend: (RemoteButton) -> Unit, modifier: Modifier =
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         fans.forEach { fan ->
                             val b = AcControl.forFan(remote, cur, fan)
-                            AcChip(context.getString(R.string.ac_fan_value, context.getString(fan.label)), selected = cur.fan == fan, enabled = b != null) { b?.let(onSend) }
+                            AcChip(texts.getString(R.string.ac_fan_value, texts.getString(fan.label)), selected = cur.fan == fan, enabled = b != null) { b?.let(onSend) }
                         }
                     }
                 }

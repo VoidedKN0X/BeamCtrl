@@ -11,6 +11,9 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -113,12 +116,18 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         volumeKeys = this[K.volumeKeys] ?: true,
     )
 
+    private val _notSaved = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** A change that couldn't be saved although the settings can be read: the app says so ([com.vknxworks.beamctrl.ui.components.NotSavedNotice]). */
+    val notSaved: SharedFlow<Unit> = _notSaved
+
     /** Saves a change. False, with nothing changed, when that isn't possible (settings that can't be read, a full storage). */
     suspend fun update(transform: (AppSettings) -> AppSettings): Boolean {
         return try {
             save(transform)
             true
         } catch (e: IOException) {
+            if (!safe.unreadable.value) _notSaved.tryEmit(Unit)
             false
         }
     }

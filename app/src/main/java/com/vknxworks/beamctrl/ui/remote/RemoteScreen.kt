@@ -60,6 +60,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.beamctrl.container
@@ -91,6 +92,7 @@ private data class EditTarget(val button: RemoteButton?, val role: KeyRole?)
 @Composable
 fun RemoteScreen(id: String, startEditing: Boolean) {
     val context = LocalContext.current
+    val texts = LocalResources.current
     val c = context.container
     val nav = LocalNavigator.current
     val scope = rememberCoroutineScope()
@@ -109,15 +111,21 @@ fun RemoteScreen(id: String, startEditing: Boolean) {
     var roomSheet by remember { mutableStateOf(false) }
 
     val exportIr = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
-        val r = remote ?: return@rememberLauncherForActivityResult
         if (uri == null) return@rememberLauncherForActivityResult
+        val r = remote
         scope.launch {
+            // Android may have ended BeamCtrl behind its file page, and the remotes aren't open yet.
+            if (r == null) {
+                withContext(Dispatchers.IO) { com.vknxworks.beamctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
+                Toast.makeText(context, texts.getString(R.string.export_failed), Toast.LENGTH_SHORT).show()
+                return@launch
+            }
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
                     context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(FlipperIr.write(r).toByteArray()) }
                 }.isSuccess
             }
-            Toast.makeText(context, if (ok) context.getString(R.string.export_saved, r.name) else context.getString(R.string.export_failed), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, if (ok) texts.getString(R.string.export_saved, r.name) else texts.getString(R.string.export_failed), Toast.LENGTH_SHORT).show()
         }
     }
 

@@ -32,6 +32,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import com.vknxworks.beamctrl.container
 import com.vknxworks.beamctrl.data.DeviceType
@@ -60,6 +61,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun AddScreen() {
     val context = LocalContext.current
+    val texts = LocalResources.current
     val c = context.container
     val nav = LocalNavigator.current
     val scope = rememberCoroutineScope()
@@ -73,33 +75,33 @@ fun AddScreen() {
                 runCatching {
                     val text = context.contentResolver.openInputStream(uri)?.use { it.readTextCapped() }.orEmpty()
                     val name = displayName(context, uri)?.substringBeforeLast('.')?.replace('_', ' ')?.trim()
-                    name to ImportFile.read(text, context.getString(R.string.button_default))
+                    name to ImportFile.read(text, texts.getString(R.string.button_default))
                 }
             }
             result.onSuccess { (name, parsed) ->
                 if (parsed.buttons.isEmpty()) {
-                    Toast.makeText(context, context.getString(R.string.import_no_signals), Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, texts.getString(R.string.import_no_signals), Toast.LENGTH_LONG).show()
                     return@onSuccess
                 }
                 val remote = c.remotes.add(
                     Remote(
-                        name = parsed.name?.ifBlank { null } ?: name?.ifBlank { null } ?: context.getString(R.string.import_default_name),
+                        name = parsed.name?.ifBlank { null } ?: name?.ifBlank { null } ?: texts.getString(R.string.import_default_name),
                         type = DeviceType.OTHER,
                         brand = parsed.brand?.ifBlank { null },
                         buttons = parsed.buttons,
                     ),
                 )
                 val skipped = parsed.skipped.size
-                val imported = context.resources.getQuantityString(R.plurals.import_done, parsed.buttons.size, parsed.buttons.size)
+                val imported = texts.getQuantityString(R.plurals.import_done, parsed.buttons.size, parsed.buttons.size)
                 Toast.makeText(
                     context,
-                    if (skipped > 0) context.resources.getQuantityString(R.plurals.import_done_skipped, skipped, imported, skipped) else imported,
+                    if (skipped > 0) texts.getQuantityString(R.plurals.import_done_skipped, skipped, imported, skipped) else imported,
                     Toast.LENGTH_LONG,
                 ).show()
                 nav.openRemote(remote.id, fromAdd = true)
             }.onFailure {
                 val message = if (it is FileTooBigException) R.string.import_too_big else R.string.import_unreadable
-                Toast.makeText(context, context.getString(message), Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, texts.getString(message), Toast.LENGTH_SHORT).show()
             }
         }
     }

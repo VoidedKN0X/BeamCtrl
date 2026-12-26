@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -96,6 +97,7 @@ private const val LICENCE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 @Composable
 fun YouScreen() {
     val context = LocalContext.current
+    val texts = LocalResources.current
     val c = context.container
     val nav = LocalNavigator.current
     val scope = rememberCoroutineScope()
@@ -123,6 +125,7 @@ fun YouScreen() {
             // Without the settings it wouldn't be a whole backup.
             val settings = c.settings.known()
             if (settings == null) {
+                withContext(Dispatchers.IO) { com.vknxworks.beamctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
                 Toast.makeText(context, R.string.backup_save_failed, Toast.LENGTH_LONG).show()
                 return@launch
             }
@@ -133,7 +136,7 @@ fun YouScreen() {
                     out.use { it.write(text.toByteArray()) }
                 }.isSuccess
             }
-            Toast.makeText(context, context.getString(if (ok) R.string.backup_saved else R.string.backup_save_failed), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, texts.getString(if (ok) R.string.backup_saved else R.string.backup_save_failed), Toast.LENGTH_SHORT).show()
         }
     }
     val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -210,7 +213,7 @@ fun YouScreen() {
                     onClick = {
                         // Android's file picker doesn't count as leaving BeamCtrl for the app lock.
                         AppLock.expectReturn()
-                        backUp.launch(context.getString(R.string.backup_file_name, LocalDate.now().toString()))
+                        backUp.launch(texts.getString(R.string.backup_file_name, LocalDate.now().toString()))
                     },
                 )
                 GroupRow(
@@ -311,7 +314,7 @@ fun YouScreen() {
             val count = backup.remotes.size
             Toast.makeText(
                 context,
-                context.resources.getQuantityString(
+                texts.getQuantityString(
                     if (settings != null) R.plurals.backup_restored_all else R.plurals.backup_restored,
                     count,
                     count,

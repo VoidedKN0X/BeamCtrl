@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -70,6 +71,7 @@ private sealed interface DeviceState {
 @Composable
 fun LibraryDeviceScreen(id: Int) {
     val context = LocalContext.current
+    val texts = LocalResources.current
     val c = context.container
     val nav = LocalNavigator.current
     val settings by c.settings.settings.collectAsStateWithLifecycle()
@@ -79,7 +81,7 @@ fun LibraryDeviceScreen(id: Int) {
             val device = c.library.device(id) ?: throw IrCodeException(R.string.library_not_found)
             DeviceState.Ready(device, c.library.category(device.category), c.library.load(device))
         }.getOrElse {
-            DeviceState.Failed(if (it is IrCodeException) irErrorText(context, it) else context.getString(R.string.library_open_failed))
+            DeviceState.Failed(if (it is IrCodeException) irErrorText(context, it) else texts.getString(R.string.library_open_failed))
         }
     }
 

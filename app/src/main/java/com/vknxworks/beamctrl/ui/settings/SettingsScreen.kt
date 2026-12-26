@@ -1,7 +1,6 @@
 package com.vknxworks.beamctrl.ui.settings
 
 import com.vknxworks.beamctrl.ui.theme.PulseAccent
-import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -29,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,7 +44,6 @@ import com.vknxworks.beamctrl.ui.components.GroupSwitch
 import com.vknxworks.beamctrl.ui.components.ScreenTopBar
 import com.vknxworks.beamctrl.ui.lock.AppLock
 import com.vknxworks.beamctrl.ui.lock.PinRequest
-import com.vknxworks.beamctrl.ui.lock.findActivity
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -55,6 +54,7 @@ import java.util.Locale
 @Composable
 fun SettingsScreen() {
     val context = LocalContext.current
+    val texts = LocalResources.current
     val c = context.container
     val scope = rememberCoroutineScope()
     val settings by c.settings.settings.collectAsStateWithLifecycle()
@@ -92,7 +92,7 @@ fun SettingsScreen() {
                     GroupRow(
                         stringResource(R.string.blaster_frequencies),
                         c.blaster.carrierRanges.joinToString(", ") { r ->
-                            if (r.first == r.last) khz(context, r.first) else context.getString(R.string.khz_range, khz(context, r.first), khz(context, r.last))
+                            if (r.first == r.last) khz(context, r.first) else texts.getString(R.string.khz_range, khz(context, r.first), khz(context, r.last))
                         },
                         icon = Icons.Outlined.Waves,
                     )
@@ -172,26 +172,7 @@ private fun PrivacyAndSecurityGroup(settings: AppSettings) {
                 checked = c.vault.biometricEnabled,
                 icon = Icons.Outlined.Fingerprint,
             ) { on ->
-                if (!on) {
-                    c.vault.disableBiometric()
-                } else if (bioAvailable) {
-                    val activity = context.findActivity()
-                    val cipher = c.vault.biometricEnrolCipher()
-                    if (activity == null || cipher == null) {
-                        Toast.makeText(context, context.getString(R.string.lock_fingerprint_setup_failed), Toast.LENGTH_SHORT).show()
-                    } else {
-                        AppLock.biometricPrompt(
-                            activity,
-                            context.getString(R.string.lock_fingerprint_enable_title),
-                            context.getString(R.string.lock_fingerprint_enable_subtitle),
-                            cipher,
-                        ) { unlocked ->
-                            if (!c.vault.finishBiometricEnrol(unlocked)) {
-                                Toast.makeText(context, context.getString(R.string.lock_fingerprint_setup_failed), Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                    }
-                }
+                if (!on) c.vault.disableBiometric() else if (bioAvailable) AppLock.request = PinRequest.FINGERPRINT
             }
             GroupChoice(
                 stringResource(R.string.lock_again),

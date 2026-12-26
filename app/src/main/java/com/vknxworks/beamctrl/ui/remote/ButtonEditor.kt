@@ -45,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -148,6 +149,7 @@ fun ButtonEditorSheet(
     onDelete: (() -> Unit)?,
 ) {
     val context = LocalContext.current
+    val texts = LocalResources.current
     val blaster = context.container.blaster
     val initialCode = button?.code
     var label by remember { mutableStateOf(button?.label ?: presetRole?.label(context).orEmpty()) }
@@ -359,7 +361,7 @@ fun ButtonEditorSheet(
                     stringResource(R.string.save),
                     onClick = {
                         attempt { code ->
-                            val name = label.trim().ifEmpty { role?.label(context) ?: context.getString(R.string.button_default) }
+                            val name = label.trim().ifEmpty { role?.label(context) ?: texts.getString(R.string.button_default) }
                             val acResult = runCatching {
                                 if (!isAc) button?.ac else acMode?.let { m ->
                                     if (m == AcMode.OFF) AcState(AcMode.OFF) else {

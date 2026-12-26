@@ -54,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -308,7 +309,7 @@ private fun MacroRow(macro: Macro, running: Boolean, onOpen: () -> Unit, onRun: 
 /** The last-used remote as an accent hero card: type and button count on top, its name big, and quick power. */
 @Composable
 private fun HeroRemote(remote: Remote, onOpen: () -> Unit, onLongPress: () -> Unit, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
+    val texts = LocalResources.current
     val power = remote.button(KeyRole.POWER)
     CtrlHeroCard(
         label = stringResource(R.string.dot_pair, stringResource(R.string.label_last_used), stringResource(remote.type.label)),
@@ -341,7 +342,7 @@ private fun HeroRemote(remote: Remote, onOpen: () -> Unit, onLongPress: () -> Un
                     container = CtrlColors.Text,
                     contentColor = CtrlColors.Accent,
                     borderColor = null,
-                    label = context.getString(R.string.remote_power, remote.name),
+                    label = texts.getString(R.string.remote_power, remote.name),
                 ) { Icon(Icons.Outlined.PowerSettingsNew, null, Modifier.size(28.dp)) }
             }
         }
