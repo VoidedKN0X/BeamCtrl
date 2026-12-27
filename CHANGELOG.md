@@ -4,7 +4,7 @@ What changed in each BeamCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## v0.17.3 (2026-12-26)
+## v0.17.3 (2026-12-27)
 
 ### Changed
 - **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
@@ -16,7 +16,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 - The PIN keys no longer move when a longer message comes or goes.
 - After a wrong PIN, some of the keys you had pressed lost their background.
 - With the phone on its side, the PIN keys were below the edge of the screen. They now stand beside the dots.
-- When your settings can't be read, saving them to a file leaves no empty file behind. When Android ended BeamCtrl while you chose the place for a Flipper file, it says that nothing was saved. Before, the file stayed empty, without a word.
+- When your settings can't be read, saving them to a file leaves no empty file behind. When Android ended BeamCtrl while you chose the place for a Flipper file, the file is written whole, or BeamCtrl says that it couldn't be exported. Before, it could stay empty, without a word.
 - In Settings, the rows with a switch have the same icon tile as the other rows.
 
 ## v0.17.2 (2026-12-25)

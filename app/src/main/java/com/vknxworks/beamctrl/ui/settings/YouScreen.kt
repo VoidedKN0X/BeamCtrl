@@ -121,21 +121,23 @@ fun YouScreen() {
 
     val backUp = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            // Without the settings it wouldn't be a whole backup.
-            val settings = c.settings.known()
+        c.appScope.launch(Dispatchers.Main) {
+            // Android may have ended BeamCtrl behind its file page: the remotes are opened a moment later then. Without
+            // them, or without the settings, it wouldn't be a whole backup.
+            val settings = if (c.opened()) c.settings.known() else null
             if (settings == null) {
                 withContext(Dispatchers.IO) { com.vknxworks.beamctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
                 Toast.makeText(context, R.string.backup_save_failed, Toast.LENGTH_LONG).show()
                 return@launch
             }
-            val text = BackupFile.write(c.remotes.remotes.value, settings, c.extras.extras.value.macros)
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
-                    val out = context.contentResolver.openOutputStream(uri, "wt") ?: error("No file")
-                    out.use { it.write(text.toByteArray()) }
+                    val text = BackupFile.write(c.remotes.remotes.value, settings, c.extras.extras.value.macros)
+                    com.vknxworks.beamctrl.data.ChosenFile.write(context.contentResolver, uri) { it.write(text.toByteArray()) }
                 }.isSuccess
             }
+            // Nothing got as far as the file: a new one is still empty then.
+            if (!ok) withContext(Dispatchers.IO) { com.vknxworks.beamctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
             Toast.makeText(context, texts.getString(if (ok) R.string.backup_saved else R.string.backup_save_failed), Toast.LENGTH_SHORT).show()
         }
     }

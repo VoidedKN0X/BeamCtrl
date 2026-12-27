@@ -112,9 +112,9 @@ fun RemoteScreen(id: String, startEditing: Boolean) {
 
     val exportIr = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        val r = remote
-        scope.launch {
-            // Android may have ended BeamCtrl behind its file page, and the remotes aren't open yet.
+        c.appScope.launch(Dispatchers.Main) {
+            // Android may have ended BeamCtrl behind its file page: the remotes are opened a moment later then.
+            val r = if (c.opened()) c.remotes.get(id) else null
             if (r == null) {
                 withContext(Dispatchers.IO) { com.vknxworks.beamctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
                 Toast.makeText(context, texts.getString(R.string.export_failed), Toast.LENGTH_SHORT).show()
@@ -122,9 +122,12 @@ fun RemoteScreen(id: String, startEditing: Boolean) {
             }
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
-                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(FlipperIr.write(r).toByteArray()) }
+                    val text = FlipperIr.write(r).toByteArray()
+                    com.vknxworks.beamctrl.data.ChosenFile.write(context.contentResolver, uri) { it.write(text) }
                 }.isSuccess
             }
+            // Nothing got as far as the file: a new one is still empty then.
+            if (!ok) withContext(Dispatchers.IO) { com.vknxworks.beamctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
             Toast.makeText(context, if (ok) texts.getString(R.string.export_saved, r.name) else texts.getString(R.string.export_failed), Toast.LENGTH_SHORT).show()
         }
     }

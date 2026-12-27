@@ -71,6 +71,10 @@ class AppContainer(val context: Context) {
         combine(remotes.ready, remotes.unreadable, extras.ready, extras.unreadable) { a, b, c, d -> a && !b && c && !d }.first { it }
     }
 
+    /** For something that is saved outside the app: true once the remotes and macros are open, false when they can't be read. */
+    suspend fun opened(): Boolean =
+        combine(remotes.ready, remotes.unreadable, extras.ready, extras.unreadable) { a, b, c, d -> if (b || d) false else if (a && c) true else null }.first { it != null } == true
+
     /** Turns the app lock on with [pin]. */
     suspend fun enableLock(pin: String) {
         // Unlocked first, so the lock screen doesn't flash up while the PIN is being saved.
