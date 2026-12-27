@@ -6,6 +6,10 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.17.3 (2026-12-27)
 
+Checked before this release was published. On a Samsung Galaxy S9 with a build like the released one: updated from 0.17.2 with the app lock on, where the PIN and the settings were kept and a wrong PIN was refused; Back pressed twice while a new PIN was being saved; the lock turned off, and on again after a restart; the PIN page on its side in German at the largest text, also turned in the middle of a PIN; a backup and a single remote saved to a file and taken back. On the same phone with a test build: a backup saved after Android had ended BeamCtrl behind its file page, and the same with settings that can't be read, where no file was written and an earlier one stayed as it was. On an Android emulator with a test build: a Flipper file saved after Android had ended BeamCtrl behind its file page; damaged settings with "Try again" and "Start over"; a damaged lock file, where the PIN still worked, and its copy damaged as well, where BeamCtrl stayed locked; a setting that couldn't be saved; a pretended fingerprint in Android's own prompt, where the switch asked for the PIN first; and "Forgot PIN?" with a real screen lock, which changed nothing until the screen lock was given and then left BeamCtrl empty.
+
+**Not tried:** a real finger, "Forgot PIN?" on a phone with a screen lock, a phone with full storage, and sending infrared, because neither device has a transmitter.
+
 ### Changed
 - **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
 
@@ -16,8 +20,8 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 - The PIN keys no longer move when a longer message comes or goes.
 - After a wrong PIN, some of the keys you had pressed lost their background.
 - With the phone on its side, the PIN keys were below the edge of the screen. They now stand beside the dots.
-- When your settings can't be read, saving them to a file leaves no empty file behind. When Android ended BeamCtrl while you chose the place for a Flipper file, the file is written whole, or BeamCtrl says that it couldn't be exported. Before, it could stay empty, without a word.
-- In Settings, the rows with a switch have the same icon tile as the other rows.
+- When your settings can't be read, saving them to a file leaves no empty file behind. When Android ended BeamCtrl while you chose the place for a Flipper file, the file is written whole, or BeamCtrl says that it couldn't be exported. The old way could leave it empty without a word; that was found by reading the code, not seen.
+- In Settings, the icons beside the switches stand on the same tile as the other icons.
 
 ## v0.17.2 (2026-12-25)
 
