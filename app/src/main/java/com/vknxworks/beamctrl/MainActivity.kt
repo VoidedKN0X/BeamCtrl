@@ -1,5 +1,6 @@
 package com.vknxworks.beamctrl
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.WindowManager
@@ -63,6 +64,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Volume keys press Volume up/down on the open remote, when it has them and the setting is on. */
+    @SuppressLint("RestrictedApi") // Android's own method; only androidx's version in between is marked as internal
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (VolumeKeys.isVolumeKey(event.keyCode)) {
             val handler = VolumeKeys.handler

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Settings -->
     <string name="storage_not_saved_body">Le stockage du téléphone est plein, ou son stockage sécurisé des clés ne fournit pas de clé à BeamCtrl. BeamCtrl n\'enregistre rien en clair : ce que vous ajoutez ou modifiez maintenant n\'est conservé que tant que BeamCtrl fonctionne, et il continue d\'essayer d\'enregistrer. Libérez de l\'espace, ou redémarrez le téléphone.</string>
     <string name="storage_not_saved_title">Les modifications ne peuvent pas être enregistrées</string>
@@ -42,7 +42,8 @@
     <string name="backup_group">Sauvegarde</string>
     <string name="backup_footer">Pour passer BeamCtrl sur un autre téléphone, sauvegardez ici, copiez le fichier sur le nouveau téléphone, puis touchez Restaurer depuis un fichier dans BeamCtrl sur celui-ci. Le fichier contient chaque télécommande, macro et paramètre, mais jamais le code PIN ni l\'empreinte du verrouillage : configurez à nouveau le verrouillage sur le nouveau téléphone. Le fichier n\'est pas chiffré : gardez-le en lieu sûr. BeamCtrl n\'est pas inclus dans la sauvegarde cloud d\'Android ni dans le transfert de téléphone à téléphone, ce fichier est donc la seule copie de vos télécommandes hors de ce téléphone.</string>
     <string name="backup_to_file">Sauvegarder dans un fichier</string>
-    <plurals name="backup_to_file_subtitle">
+    <!-- "one" is only ever 1 here: with none, backup_to_file_subtitle_empty is shown -->
+    <plurals name="backup_to_file_subtitle" tools:ignore="ImpliedQuantity">
         <item quantity="one">Votre télécommande et tous les paramètres, enregistrés où vous voulez</item>
         <item quantity="other">Les %d télécommandes et vos paramètres, enregistrés où vous voulez</item>
     </plurals>
