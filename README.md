@@ -39,13 +39,14 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Vibrate on press**, keep the screen on while a remote is open, and show or hide the number pad
 - **App lock** with its own PIN and optional fingerprint unlock, so nobody else can use or change your remotes
 - **In English, Dutch, French or German:** BeamCtrl follows your phone's language. With the phone set to Dutch it is in Dutch (written for Flanders, informal "je"), set to French it is in French (formal "vous", as Android itself), set to German it is in German (informal "du"); otherwise English. You can also pick one of these for BeamCtrl alone under Android's Settings > Apps > BeamCtrl > Language. Brand names, protocol names and units stay as they are
-- **Ctrl / Pulse look**, shared by every Ctrl app: dark and light, following your phone's dark theme setting, high contrast, one accent colour per app (or your wallpaper's), your phone's own font and JetBrains Mono; tablet and foldable layout
+- **Ctrl Tonal look**, shared by every Ctrl app: dark and light, following your phone's dark theme setting, one accent colour per app (or your wallpaper's), your phone's own fonts; tablet and foldable layout
+- **Short vibrations** when you switch tabs, flip a switch or type your PIN; a firmer one when you press a button of a remote or hold a remote in the list, and after a wrong PIN. They are Android's own touch feedback, which has its setting in Android; **Vibrate on press** in Settings turns off the one for the remote's buttons
 
 ## Requirements
 
 - Android 15 or newer, on a 64-bit ARM phone (nearly every phone from the last several years)
 - A phone with a built-in IR blaster (many Xiaomi, OPPO, Honor, Huawei and Vivo phones have one)
-- Permissions: the IR blaster, fingerprint unlock for the optional app lock, and (only if you allow it) exact alarms for the sleep timer. No internet (see [Is it safe to install?](#is-it-safe-to-install))
+- Permissions: the IR blaster, fingerprint unlock for the optional app lock, (only if you allow it) exact alarms for the sleep timer, and run at startup to set a waiting sleep timer again after a restart. No internet (see [Is it safe to install?](#is-it-safe-to-install))
 - **Google-free and de-Googled:** no Google Play services, Firebase or other Google services, and the app never contacts Google. It works the same on de-Googled phones (GrapheneOS, CalyxOS, /e/OS, LineageOS without Google apps).
 
 ## Install
@@ -76,7 +77,7 @@ If the Obtainium button doesn't open the app, add `https://github.com/VoidedKN0X
   Advanced users can compare it with [AppVerifier](https://github.com/soupslurpr/AppVerifier).
 - **Check a download.** Each release's notes end with the APK's SHA-256, so you can check the file you downloaded (`sha256sum BeamCtrl-vX.Y.Z.apk`). With the [GitHub CLI](https://cli.github.com/), `gh attestation verify BeamCtrl-vX.Y.Z.apk -R VoidedKN0X/BeamCtrl` proves the APK was built by this repo's build workflow from the tagged commit. The signing-certificate fingerprint above stays the check Android and AppVerifier use.
 
-**Permissions.** BeamCtrl asks for only four, and **no internet permission**, so it can't go online at all.
+**Permissions.** BeamCtrl asks for only these, and **no internet permission**, so it can't go online at all.
 
 | Permission | What BeamCtrl uses it for |
 | --- | --- |
@@ -170,8 +171,6 @@ BeamCtrl is free and open source. If it's useful to you, you can support develop
 
 Found a bug or have an idea? [Open an issue](https://github.com/VoidedKN0X/BeamCtrl/issues/new/choose) and pick **Bug report** or **Feature request**; the form asks for everything needed.
 
-Found a security problem? Please don't open a public issue; see [SECURITY.md](SECURITY.md).
-
 ## The Ctrl series
 
 Native apps for self-hosted services and everyday tools, all with the same Material You design. Most of them exist for Android and for Linux phones (postmarketOS / Phosh). The Android apps install from their Releases page or the [CtrlF-Droid](https://github.com/VoidedKN0X/CtrlF-Droid) F-Droid repo, the Linux apps with apk from the [Ctrl apk repository](https://github.com/VoidedKN0X/ctrl-apk).
@@ -239,4 +238,4 @@ BeamCtrl isn't made by or affiliated with any TV maker; brand names are only use
 
 The built-in code library comes from [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) (CC0 1.0), packed with `tools/irdb/pack_irdb.py`.
 
-Font, bundled in the app (nothing is downloaded): [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), under the SIL Open Font License 1.1 ([FONT-LICENSE-JetBrainsMono.txt](FONT-LICENSE-JetBrainsMono.txt)). Everything else uses your phone's own font.
+The app uses your phone's own fonts; none are bundled.
