@@ -1,5 +1,7 @@
 package com.vknxworks.beamctrl.ui.remotes
 
+import androidx.compose.foundation.verticalScroll
+import com.vknxworks.beamctrl.ui.components.textLines
 import com.vknxworks.beamctrl.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -20,6 +22,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -185,11 +188,13 @@ fun RemotesScreen() {
                     }
                     if (sorted.size > 1) {
                         item(key = "all-header") {
-                            Row(
+                            // The number goes under the title when both don't fit in one line.
+                            FlowRow(
                                 Modifier.fillMaxWidth().padding(start = Gutter, end = Gutter, top = 18.dp, bottom = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                itemVerticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(stringResource(R.string.label_all_remotes), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                                Text(stringResource(R.string.label_all_remotes), style = MaterialTheme.typography.titleLarge)
                                 Text(
                                     pluralStringResource(R.plurals.you_remote_count, sorted.size, sorted.size).uppercase(),
                                     style = CtrlType.Data,
@@ -213,7 +218,7 @@ fun RemotesScreen() {
     actionsFor?.let { r ->
         CtrlBottomSheet(onDismissRequest = { actionsFor = null }) {
             Text(r.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-            Column(Modifier.padding(bottom = 24.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
                 GroupRow(stringResource(R.string.edit_buttons), icon = Icons.Outlined.Edit, onClick = { actionsFor = null; nav.openRemote(r.id, edit = true) })
                 GroupRow(stringResource(R.string.rename), icon = Icons.Outlined.DriveFileRenameOutline, onClick = { actionsFor = null; renaming = r })
                 GroupRow(stringResource(R.string.room), icon = Icons.Outlined.MeetingRoom, value = r.room, onClick = { actionsFor = null; roomFor = r })
@@ -294,7 +299,7 @@ private fun MacroRow(macro: Macro, running: Boolean, onOpen: () -> Unit, onRun: 
         Icon(Icons.Outlined.PlaylistPlay, null, Modifier.size(22.dp), tint = CtrlColors.Muted)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(macro.name, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(macro.name, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             Text(pluralStringResource(R.plurals.macro_steps, macro.steps.size, macro.steps.size), style = CtrlType.Data, color = CtrlColors.Muted)
         }
         CtrlSquareButton(
@@ -324,12 +329,12 @@ private fun HeroRemote(remote: Remote, onOpen: () -> Unit, onLongPress: () -> Un
                     remote.name,
                     style = MaterialTheme.typography.headlineLarge,
                     color = CtrlColors.Text,
-                    maxLines = 2,
+                    maxLines = textLines(2),
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (remote.brand != null) {
                     Spacer(Modifier.height(4.dp))
-                    Text(remote.brand.uppercase(), style = CtrlType.Data, color = CtrlColors.Text.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(remote.brand.uppercase(), style = CtrlType.Data, color = CtrlColors.Text.copy(alpha = 0.7f), maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                 }
             }
             if (power != null) {
@@ -373,8 +378,8 @@ private fun RemoteRow(remote: Remote, onOpen: () -> Unit, onLongPress: () -> Uni
         Icon(remote.type.icon, null, Modifier.size(22.dp), tint = CtrlColors.Muted)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(remote.name, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(remoteMeta(remote), style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(remote.name, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
+            Text(remoteMeta(remote), style = CtrlType.Data, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
         }
         if (power != null) {
             Spacer(Modifier.width(12.dp))

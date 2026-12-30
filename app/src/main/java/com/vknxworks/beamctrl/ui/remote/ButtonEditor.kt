@@ -5,6 +5,7 @@ import com.vknxworks.beamctrl.ui.components.SectionLabel
 import com.vknxworks.beamctrl.ui.theme.CtrlType
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import com.vknxworks.beamctrl.ui.components.ctrlFieldColors
 import com.vknxworks.beamctrl.ui.components.CtrlSecondaryButton
 import com.vknxworks.beamctrl.ui.theme.CtrlShapes
@@ -356,7 +357,7 @@ fun ButtonEditorSheet(
             error?.let { Text(it, color = CtrlColors.Error, style = MaterialTheme.typography.bodyMedium) }
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                CtrlSecondaryButton(onClick = { attempt { blaster.send(it) } }, modifier = Modifier.height(56.dp)) { Text(stringResource(R.string.test)) }
+                CtrlSecondaryButton(onClick = { attempt { blaster.send(it) } }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.test)) }
                 PillButton(
                     stringResource(R.string.save),
                     onClick = {

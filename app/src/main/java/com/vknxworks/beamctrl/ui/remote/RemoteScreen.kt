@@ -60,6 +60,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -202,9 +203,13 @@ fun RemoteScreen(id: String, startEditing: Boolean) {
                         .padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Outlined.Check, null, Modifier.size(18.dp), tint = CtrlColors.OnAccent)
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.done), style = MaterialTheme.typography.labelLarge, color = CtrlColors.OnAccent)
+                    // With large text the word left the remote's name three letters a line: the check mark alone, and the word for a screen reader.
+                    val word = LocalDensity.current.fontScale < 1.3f
+                    Icon(Icons.Outlined.Check, if (word) null else stringResource(R.string.done), Modifier.size(18.dp), tint = CtrlColors.OnAccent)
+                    if (word) {
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.done), style = MaterialTheme.typography.labelLarge, color = CtrlColors.OnAccent)
+                    }
                 }
             } else {
                 CtrlSquareButton(Icons.Outlined.Edit, stringResource(R.string.edit_buttons), onClick = { editing = true })

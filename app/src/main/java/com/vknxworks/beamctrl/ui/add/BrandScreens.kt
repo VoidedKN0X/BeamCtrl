@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -211,7 +212,7 @@ fun FindBrandScreen() {
                     icon = Icons.Outlined.Check,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                CtrlSecondaryButton(onClick = { index++ }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                CtrlSecondaryButton(onClick = { index++ }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                     Icon(Icons.Outlined.SkipNext, null)
                     Spacer(Modifier.size(8.dp))
                     Text(if (index == brands.lastIndex) stringResource(R.string.find_didnt_work) else stringResource(R.string.find_didnt_work_next, brands[index + 1].brand))

@@ -54,7 +54,7 @@ fun LayoutSheet(remote: Remote, onDismiss: () -> Unit) {
     val c = LocalContext.current.container
     CtrlBottomSheet(onDismissRequest = onDismiss) {
         Text(stringResource(R.string.layout), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-        Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
             Group(footer = stringResource(R.string.layout_footer)) {
                 GroupRow(
                     stringResource(R.string.layout_full),

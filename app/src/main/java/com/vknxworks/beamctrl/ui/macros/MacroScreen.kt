@@ -1,5 +1,6 @@
 package com.vknxworks.beamctrl.ui.macros
 
+import com.vknxworks.beamctrl.ui.components.textLines
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -219,7 +220,7 @@ private fun StepRow(
         Text("$number", style = CtrlType.Data, color = CtrlColors.Muted)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
             if (subtitle != null) Text(subtitle, style = CtrlType.Data, color = CtrlColors.Muted)
         }
         CtrlSquareButton(Icons.Outlined.KeyboardArrowUp, stringResource(R.string.move_earlier), onClick = { onUp?.invoke() }, size = 36.dp, enabled = onUp != null)

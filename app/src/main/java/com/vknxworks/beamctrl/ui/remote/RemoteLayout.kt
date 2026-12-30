@@ -1,4 +1,5 @@
 package com.vknxworks.beamctrl.ui.remote
+import com.vknxworks.beamctrl.ui.components.textLines
 import androidx.compose.runtime.remember
 import com.vknxworks.beamctrl.ui.theme.secretTaps
 import com.vknxworks.beamctrl.ui.theme.SecretSequence
@@ -190,7 +191,7 @@ fun RemoteLayout(remote: Remote, showNumbers: Boolean, editing: Boolean, onAddBu
                             Text(
                                 button.label,
                                 style = MaterialTheme.typography.labelLarge,
-                                maxLines = 2,
+                                maxLines = textLines(2),
                                 overflow = TextOverflow.Ellipsis,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
@@ -231,7 +232,7 @@ private fun LabelledKey(button: RemoteButton?, role: KeyRole, icon: ImageVector,
             Icon(icon, null, Modifier.size(22.dp))
         }
         Spacer(Modifier.height(8.dp))
-        Text(label.uppercase(), style = CtrlType.Status, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label.uppercase(), style = CtrlType.Status, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
     }
 }
 

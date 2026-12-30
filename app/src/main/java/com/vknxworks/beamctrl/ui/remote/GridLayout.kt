@@ -1,5 +1,6 @@
 package com.vknxworks.beamctrl.ui.remote
 
+import com.vknxworks.beamctrl.ui.components.textLines
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -80,7 +81,7 @@ fun GridRemoteLayout(remote: Remote, editing: Boolean, onAddButton: () -> Unit) 
                             Text(
                                 button.label,
                                 style = MaterialTheme.typography.labelLarge,
-                                maxLines = 2,
+                                maxLines = textLines(2),
                                 overflow = TextOverflow.Ellipsis,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
