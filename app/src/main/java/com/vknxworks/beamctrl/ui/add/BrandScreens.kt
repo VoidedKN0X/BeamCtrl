@@ -10,6 +10,7 @@ import com.vknxworks.beamctrl.R
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -133,10 +134,11 @@ private fun TestKeys(brand: BrandTemplate) {
         Triple(KeyRole.VOL_UP, Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.key_vol_up_short)),
         Triple(KeyRole.MUTE, Icons.AutoMirrored.Outlined.VolumeOff, stringResource(R.string.key_mute)),
     )
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+    // (a second line when the names don't fit next to each other: French, large text)
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         tests.forEach { (role, icon, label) ->
             val code = brand.code(role)
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 val isPower = role == KeyRole.POWER
                 BeamKey(
                     code?.let { RemoteButton(id = "${brand.id}-${role.name}", label = label, role = role, code = it) },

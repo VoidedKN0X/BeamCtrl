@@ -10,7 +10,7 @@ Checked before this release was published, with test copies that can't use the n
 
 ### Fixed
 - **With large text or the phone on its side, a remote's menu and the layout list scroll to their last row.**
-- With large text, names of remotes, buttons and settings get more lines instead of ending in dots. While you change a remote, "Done" is a check mark there, so that its name can be read.
+- With large text, names of remotes, buttons and settings get more lines instead of ending in dots. While you change a remote, "Done" is a check mark there, so that its name can be read. The test buttons of a TV brand stand on two lines where their names need the room.
 - With the phone on its side, or with large text, a question uses more of the screen and scrolls as a whole, so that a long one can be read to its end. Buttons that don't fit beside each other stand under each other.
 - The bars at the top and bottom of the screen keep readable icons while a list or menu is open.
 
