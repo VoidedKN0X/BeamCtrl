@@ -6,11 +6,11 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.17.4 (2026-12-30)
 
-CHECKED
+Checked before this release was published, with test copies that can't use the network, on devices without an infrared sender, and without a crash of BeamCtrl. **On a Samsung Galaxy S9,** with copies shrunk like the released one: updated from 0.17.3 with the app lock on, where the PIN was kept; the app lock turned off and on again, each with a restart; the page of remotes at the largest text upright, and on its side at the largest and at the normal text. **On an Android emulator,** with copies that measure every page and two remotes from the library: German and French at the largest text upright, German on its side at the largest and at the normal text, with a remote's menu and the question for a new macro open. **Not tried:** sending to a real device, and a real finger.
 
 ### Fixed
 - **With large text or the phone on its side, a remote's menu and the layout list scroll to their last row.**
-- With large text, names of remotes, buttons and settings get more lines instead of ending in dots.
+- With large text, names of remotes, buttons and settings get more lines instead of ending in dots. While you change a remote, "Done" is a check mark there, so that its name can be read.
 - With the phone on its side, or with large text, a question uses more of the screen and scrolls as a whole, so that a long one can be read to its end. Buttons that don't fit beside each other stand under each other.
 - The bars at the top and bottom of the screen keep readable icons while a list or menu is open.
 
