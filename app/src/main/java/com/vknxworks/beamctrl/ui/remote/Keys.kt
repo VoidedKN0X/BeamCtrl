@@ -47,7 +47,8 @@ class KeyHost(
     val holdToRepeat: Boolean = true,
     val haptics: Boolean = true,
     val onEdit: (button: RemoteButton?, role: KeyRole?) -> Unit = { _, _ -> },
-    val onSent: (RemoteButton) -> Unit = {},
+    /** A button was pressed. What it gives back hears whether the code went out, see [Blaster.press]. */
+    val onPress: (RemoteButton) -> (sent: Boolean) -> Unit = { {} },
 )
 
 val LocalKeyHost = compositionLocalOf { KeyHost() }
@@ -97,8 +98,7 @@ fun BeamKey(
                     val b = current ?: return@detectTapGestures
                     pressed = true
                     if (host.haptics) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    val press = blaster.press(b.code, repeat && host.holdToRepeat)
-                    host.onSent(b)
+                    val press = blaster.press(b.code, repeat && host.holdToRepeat, host.onPress(b))
                     try {
                         tryAwaitRelease()
                     } finally {
@@ -125,7 +125,7 @@ fun BeamKey(
             .semantics {
                 this.role = Role.Button
                 if (label != null) this.contentDescription = label
-                if (button != null && !host.editing) onClick(label) { blaster.send(button.code); host.onSent(button); true }
+                if (button != null && !host.editing) onClick(label) { blaster.send(button.code, host.onPress(button)); true }
             },
         contentAlignment = Alignment.Center,
     ) {

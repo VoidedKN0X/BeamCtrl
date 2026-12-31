@@ -1,5 +1,10 @@
 package com.vknxworks.beamctrl.ui.components
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import com.vknxworks.beamctrl.ui.components.bottomClearance
 import com.vknxworks.beamctrl.ui.theme.glass
 
@@ -104,6 +109,12 @@ fun ScreenTopBar(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), content = actions)
     }
 }
+
+/** The keyboard is open on a phone on its side: there is room for a page's title or for the search field under it, not for both. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun keyboardOnItsSide(): Boolean =
+    WindowInsets.isImeVisible && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() < 480.dp }
 
 /**
  * Top bar for the main tabs: the BEAM/CTRL wordmark on the left, the profile picture on the right, then

@@ -1,5 +1,7 @@
 package com.vknxworks.beamctrl.ui.library
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import com.vknxworks.beamctrl.ui.components.keyboardOnItsSide
 import com.vknxworks.beamctrl.ui.components.textLines
 import com.vknxworks.beamctrl.R
 import androidx.compose.ui.res.pluralStringResource
@@ -98,7 +100,7 @@ fun LibraryScreen(initialQuery: String) {
     val results = rememberLibrary(debounced) { if (debounced.isBlank()) emptyList() else search(debounced) }
 
     Column(Modifier.fillMaxSize()) {
-        ScreenTopBar(stringResource(R.string.library_title))
+        if (keyboardOnItsSide()) Spacer(Modifier.statusBarsPadding()) else ScreenTopBar(stringResource(R.string.library_title))
         SearchField(query, onChange = { query = it }, placeholder = stringResource(R.string.library_search_hint))
         when {
             index == null -> Loading()
@@ -153,7 +155,7 @@ fun LibraryCategoryScreen(categoryIndex: Int) {
     val library = c.library
 
     Column(Modifier.fillMaxSize()) {
-        ScreenTopBar(category?.displayName(LocalContext.current) ?: stringResource(R.string.library_title))
+        if (keyboardOnItsSide()) Spacer(Modifier.statusBarsPadding()) else ScreenTopBar(category?.displayName(LocalContext.current) ?: stringResource(R.string.library_title))
         SearchField(filter, onChange = { filter = it }, placeholder = stringResource(R.string.library_filter_brands))
         val shown = brands?.filter { it.first.contains(filter.trim(), ignoreCase = true) }
         when {

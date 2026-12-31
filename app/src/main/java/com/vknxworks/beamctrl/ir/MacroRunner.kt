@@ -28,8 +28,7 @@ class MacroRunner(private val scope: CoroutineScope, private val remotes: Remote
                     val r = remotes.get(step.remoteId)
                     val button = r?.buttons?.firstOrNull { it.id == step.buttonId }
                     if (r != null && button != null) {
-                        blaster.sendAndWait(button.code)
-                        remotes.recordAc(r.id, button)
+                        if (blaster.sendAndWait(button.code)) remotes.recordAc(r.id, button)
                     }
                     if (i < macro.steps.lastIndex) delay(step.delayMs.toLong())
                 }

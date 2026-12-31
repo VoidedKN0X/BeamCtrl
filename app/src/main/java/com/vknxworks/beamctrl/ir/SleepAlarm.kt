@@ -85,7 +85,7 @@ class SleepReceiver : BroadcastReceiver() {
                     c.extras.setSleep(null)
                     SleepAlarm.surviveRestart(context, false)
                     val button = c.remotes.get(timer.remoteId)?.buttons?.firstOrNull { it.id == timer.buttonId }
-                    if (button != null) c.blaster.sendAndWait(button.code)
+                    if (button != null && c.blaster.sendAndWait(button.code)) c.remotes.recordAc(timer.remoteId, button)
                 }
             } finally {
                 done.finish()

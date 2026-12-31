@@ -69,12 +69,12 @@ class RemoteRepository(context: Context, scope: CoroutineScope, keys: DataKeySto
 
     fun delete(id: String) = change { list -> list.filterNot { it.id == id } }
 
-    /** Air conditioners: remembers the state [button] sets as the remote's current state. */
+    /** Air conditioners: remembers the state [button] sets as the remote's current state. Only once its code was really sent. */
     fun recordAc(id: String, button: RemoteButton) {
         val state = acStateOf(button) ?: return
-        val r = get(id) ?: return
-        if (r.type != DeviceType.AC) return
-        update(id) { it.copy(acState = state, acStateAt = System.currentTimeMillis()) }
+        if (get(id)?.type != DeviceType.AC) return
+        val now = System.currentTimeMillis()
+        update(id) { if (it.type == DeviceType.AC) it.copy(acState = state, acStateAt = now) else it }
     }
 
     fun markUsed(id: String) {

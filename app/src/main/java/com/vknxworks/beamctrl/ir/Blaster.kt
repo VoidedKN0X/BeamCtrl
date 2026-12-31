@@ -60,9 +60,9 @@ class Blaster(context: Context) {
     private val _errors = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val errors: SharedFlow<String> = _errors
 
-    /** Sends [code] once. */
-    fun send(code: IrCode) {
-        press(code, repeat = false).release()
+    /** Sends [code] once; [onDone] as in [press]. */
+    fun send(code: IrCode, onDone: (sent: Boolean) -> Unit = {}) {
+        press(code, repeat = false, onDone).release()
     }
 
     /**
@@ -80,9 +80,10 @@ class Blaster(context: Context) {
     /**
      * Starts sending [code]. With [repeat], holding the button for more than a moment keeps it
      * going (the repeat frames NEC remotes send, or the full code again for other protocols)
-     * until [Press.release], for up to [MAX_HOLD_MS].
+     * until [Press.release], for up to [MAX_HOLD_MS]. [onDone] is called once, on the sending thread: true when the code
+     * has left the emitter, false without an emitter, for a code that can't be made, or when the phone refused to send it.
      */
-    fun press(code: IrCode, repeat: Boolean): Press {
+    fun press(code: IrCode, repeat: Boolean, onDone: (sent: Boolean) -> Unit = {}): Press {
         val released = AtomicBoolean(false)
         val pressedAt = SystemClock.uptimeMillis()
         val generation = holdGeneration.get()
@@ -90,6 +91,7 @@ class Blaster(context: Context) {
         scope.launch {
             if (!available) {
                 _errors.tryEmit(appContext.getString(R.string.blaster_none))
+                onDone(false)
                 return@launch
             }
             val signal = try {
@@ -97,9 +99,13 @@ class Blaster(context: Context) {
                 code.encode(toggle)
             } catch (e: Exception) {
                 _errors.tryEmit(appContext.getString(R.string.blaster_cant_send, irErrorText(appContext, e)))
+                onDone(false)
                 return@launch
             }
-            if (!transmit(signal.frequency, signal.once)) return@launch
+            if (!transmit(signal.frequency, signal.once) { onDone(true) }) {
+                onDone(false)
+                return@launch
+            }
             if (!repeat) return@launch
             // A quick tap is one press; only start repeating once the button has been held.
             while (held() && SystemClock.uptimeMillis() - pressedAt < HOLD_DELAY_MS) delay(15)
@@ -118,7 +124,7 @@ class Blaster(context: Context) {
         holdGeneration.incrementAndGet()
     }
 
-    private suspend fun transmit(frequency: Int, pattern: IntArray): Boolean {
+    private suspend fun transmit(frequency: Int, pattern: IntArray, onSent: () -> Unit = {}): Boolean {
         val manager = ir ?: return false
         val start = SystemClock.uptimeMillis()
         try {
@@ -128,6 +134,7 @@ class Blaster(context: Context) {
             return false
         }
         _beams.tryEmit(Unit)
+        onSent()
         // Some phones return from transmit() straight away, others block until it's sent.
         // Either way, wait out the signal (plus a gap if it ends with the LED on) before the next one.
         val durationMs = pattern.fold(0L) { acc, v -> acc + v } / 1000L + if (pattern.size % 2 == 1) 40 else 0

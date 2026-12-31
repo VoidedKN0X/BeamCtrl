@@ -1,5 +1,8 @@
 package com.vknxworks.beamctrl.data
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.annotation.StringRes
 import com.vknxworks.beamctrl.R
 import kotlinx.serialization.Serializable
@@ -106,4 +109,26 @@ object AcControl {
 
     fun fans(remote: Remote, mode: AcMode): List<AcFan> =
         states(remote).filter { it.second.mode == mode }.mapNotNull { it.second.fan }.distinct().sortedBy { it.ordinal }
+}
+
+/**
+ * The state asked for last, as long as its code is on its way: some phones only answer when the whole signal is out, and codes
+ * wait in line. The next step goes on from here, or three quick taps on "+" would all ask for the same temperature. Kept with
+ * the page only; what is shown and saved as sent is [Remote.acState].
+ */
+class AcAsked {
+    private var turn = 0
+    var state: AcState? by mutableStateOf(null)
+        private set
+
+    /** The turn to give to [done]. */
+    @Synchronized fun ask(wanted: AcState): Int {
+        state = wanted
+        return ++turn
+    }
+
+    /** That code went out or never will. Only the last one asked for ends it. Called from the sending thread. */
+    @Synchronized fun done(ofTurn: Int) {
+        if (ofTurn == turn) state = null
+    }
 }

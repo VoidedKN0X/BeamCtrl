@@ -53,18 +53,21 @@ fun acStateText(s: AcState): String {
  * Air-conditioner remotes: the state BeamCtrl last sent, and controls that pick the remote's own button for the
  * next state (one degree up or down, another mode or fan speed). Only buttons with a state (set in the button
  * editor, or recognised from names such as "Cool_hi" or "Heat 22") take part.
+ *
+ * [asked]: the state on its way, which the controls go on from ([AcAsked]). [onSend] is given how to find the button for the
+ * next state from the one it goes on from.
  */
 @Composable
-fun AcPanel(remote: Remote, onSend: (RemoteButton) -> Unit, modifier: Modifier = Modifier) {
+fun AcPanel(remote: Remote, asked: AcState?, onSend: (next: (AcState?) -> RemoteButton?) -> Unit, modifier: Modifier = Modifier) {
     val texts = LocalResources.current
     val states = AcControl.states(remote)
     CtrlCard(modifier.fillMaxWidth()) {
         SectionLabel(stringResource(R.string.ac_now))
-        val cur = remote.acState
-        if (cur == null) {
+        val sent = remote.acState
+        if (sent == null) {
             Text(stringResource(R.string.ac_unknown), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, modifier = Modifier.padding(top = 6.dp))
         } else {
-            Text(acStateText(cur), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 6.dp))
+            Text(acStateText(sent), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 6.dp))
             if (remote.acStateAt > 0) {
                 Text(
                     stringResource(R.string.ac_sent_at, DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(remote.acStateAt))),
@@ -77,15 +80,16 @@ fun AcPanel(remote: Remote, onSend: (RemoteButton) -> Unit, modifier: Modifier =
             Text(stringResource(R.string.ac_no_states), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, modifier = Modifier.padding(top = 10.dp))
             return@CtrlCard
         }
+        val cur = asked ?: sent
         if (cur?.temperature != null) {
             val down = AcControl.step(remote, cur, -1)
             val up = AcControl.step(remote, cur, +1)
             Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                CtrlSquareButton(Icons.Outlined.Remove, stringResource(R.string.ac_colder), onClick = { down?.let(onSend) }, enabled = down != null)
+                CtrlSquareButton(Icons.Outlined.Remove, stringResource(R.string.ac_colder), onClick = { onSend { AcControl.step(remote, it, -1) } }, enabled = down != null)
                 Spacer(Modifier.width(16.dp))
                 Text(stringResource(R.string.ac_degrees, cur.temperature), style = CtrlType.Key)
                 Spacer(Modifier.width(16.dp))
-                CtrlSquareButton(Icons.Outlined.Add, stringResource(R.string.ac_warmer), onClick = { up?.let(onSend) }, enabled = up != null)
+                CtrlSquareButton(Icons.Outlined.Add, stringResource(R.string.ac_warmer), onClick = { onSend { AcControl.step(remote, it, +1) } }, enabled = up != null)
             }
         }
         val modes = AcControl.modes(remote)
@@ -93,7 +97,7 @@ fun AcPanel(remote: Remote, onSend: (RemoteButton) -> Unit, modifier: Modifier =
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 modes.forEach { mode ->
                     val b = AcControl.forMode(remote, cur, mode)
-                    AcChip(texts.getString(mode.label), selected = cur?.mode == mode, enabled = b != null) { b?.let(onSend) }
+                    AcChip(texts.getString(mode.label), selected = cur?.mode == mode, enabled = b != null) { onSend { AcControl.forMode(remote, it, mode) } }
                 }
             }
             if (cur != null && cur.mode != AcMode.OFF) {
@@ -102,7 +106,7 @@ fun AcPanel(remote: Remote, onSend: (RemoteButton) -> Unit, modifier: Modifier =
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         fans.forEach { fan ->
                             val b = AcControl.forFan(remote, cur, fan)
-                            AcChip(texts.getString(R.string.ac_fan_value, texts.getString(fan.label)), selected = cur.fan == fan, enabled = b != null) { b?.let(onSend) }
+                            AcChip(texts.getString(R.string.ac_fan_value, texts.getString(fan.label)), selected = cur.fan == fan, enabled = b != null) { onSend { AcControl.forFan(remote, it, fan) } }
                         }
                     }
                 }

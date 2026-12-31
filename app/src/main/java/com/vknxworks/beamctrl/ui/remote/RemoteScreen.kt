@@ -65,10 +65,12 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.beamctrl.container
+import com.vknxworks.beamctrl.data.AcAsked
 import com.vknxworks.beamctrl.data.DeviceType
 import com.vknxworks.beamctrl.data.KeyRole
 import com.vknxworks.beamctrl.data.LayoutKind
 import com.vknxworks.beamctrl.data.RemoteButton
+import com.vknxworks.beamctrl.data.acStateOf
 import com.vknxworks.beamctrl.ir.FlipperIr
 import com.vknxworks.beamctrl.ui.components.ChoiceSheet
 import com.vknxworks.beamctrl.ui.components.ConfirmDialog
@@ -148,15 +150,22 @@ fun RemoteScreen(id: String, startEditing: Boolean) {
         return
     }
 
+    val asked = remember(id) { AcAsked() }
+    val onPress = { button: RemoteButton ->
+        c.remotes.markUsed(id)
+        val turn = if (c.remotes.get(id)?.type == DeviceType.AC && c.blaster.available) acStateOf(button)?.let(asked::ask) else null
+        val done = { sent: Boolean ->
+            if (sent) c.remotes.recordAc(id, button)
+            if (turn != null) asked.done(turn)
+        }
+        done
+    }
     val host = KeyHost(
         editing = editing,
         holdToRepeat = settings.holdToRepeat,
         haptics = settings.haptics,
         onEdit = { button, role -> editTarget = EditTarget(button, role) },
-        onSent = { button ->
-            c.remotes.markUsed(id)
-            c.remotes.recordAc(id, button)
-        },
+        onPress = onPress,
     )
 
     // The phone's volume keys press this remote's Volume up and down (Settings > Volume keys), not while editing.
@@ -272,11 +281,9 @@ fun RemoteScreen(id: String, startEditing: Boolean) {
                     if (remote.type == DeviceType.AC && !editing) {
                         AcPanel(
                             remote,
-                            onSend = { b ->
-                                c.blaster.send(b.code)
-                                c.remotes.markUsed(id)
-                                c.remotes.recordAc(id, b)
-                            },
+                            asked.state,
+                            // Not from what the page showed at the tap: several taps can come before it is drawn again.
+                            onSend = { next -> next(asked.state ?: c.remotes.get(id)?.acState)?.let { b -> c.blaster.send(b.code, onPress(b)) } },
                             modifier = AcPanelPadding,
                         )
                     }
