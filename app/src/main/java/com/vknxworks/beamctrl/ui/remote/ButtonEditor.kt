@@ -281,7 +281,8 @@ fun ButtonEditorSheet(
                         shape = CtrlShapes.Field,
                         colors = ctrlFieldColors(),
                         value = frequency,
-                        onValueChange = { frequency = it.filter(Char::isDigit).take(6) },
+                        // As typed: without its point, 38.5 would become 385. Saving takes a whole number and says so.
+                        onValueChange = { frequency = it.take(9) },
                         label = { Text(stringResource(R.string.carrier_frequency)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -333,7 +334,7 @@ fun ButtonEditorSheet(
                         shape = CtrlShapes.Field,
                         colors = ctrlFieldColors(),
                         value = acTemp,
-                        onValueChange = { acTemp = it.filter(Char::isDigit).take(2) },
+                        onValueChange = { acTemp = it.take(5) },
                         label = { Text(stringResource(R.string.ac_temperature_field, AcState.MIN_TEMP, AcState.MAX_TEMP)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
